@@ -28,4 +28,10 @@ export function lineups(dir = DIR) {
   return { v: 1, c };
 }
 export function writeLineups(dir = DIR) { const r = lineups(dir), f = dir + "lineups.json", s = JSON.stringify(r) + "\n"; if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== s) fs.writeFileSync(f, s); return Object.keys(r.c).length; }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const n = write(); console.log("🎮 ratings for", n, "men, lineups for", writeLineups(), "clubs"); const i = process.argv.indexOf("--print"); if (i > 0) { const r = ratings().m; for (const id of process.argv[i + 1].split(",")) console.log(id, r[id]); } }
+// 🏟 Each club's home park (SmallBall's park number) from its latest home game, for Try a game (smallball.club/simcup/play/): docs/realstats/all/homes.json, c = {club: park}
+export function homes(dir = DIR) {
+  const T = {}; for (const f of fs.readdirSync(dir + "players").filter((f) => /^\d+\.json$/.test(f))) { const d = JSON.parse(fs.readFileSync(dir + "players/" + f)), [g, t, h, pk] = ["g", "t", "home", "pk"].map((c) => d.cols.indexOf(c)); for (const m of Object.values(d.p)) for (const r of m.gl) if (r[h] && r[pk] && (!T[r[t]] || r[g] > T[r[t]][0])) T[r[t]] = [r[g], r[pk]]; }
+  return { v: 1, c: Object.fromEntries(Object.entries(T).map(([t, x]) => [t, x[1]])) };
+}
+export function writeHomes(dir = DIR) { const r = homes(dir), f = dir + "homes.json", s = JSON.stringify(r) + "\n"; if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== s) fs.writeFileSync(f, s); return Object.keys(r.c).length; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const n = write(); console.log("🎮 ratings for", n, "men, lineups for", writeLineups(), "clubs, home parks for", writeHomes()); const i = process.argv.indexOf("--print"); if (i > 0) { const r = ratings().m; for (const id of process.argv[i + 1].split(",")) console.log(id, r[id]); } }

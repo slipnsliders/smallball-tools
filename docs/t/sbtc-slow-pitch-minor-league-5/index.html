@@ -239,7 +239,7 @@ details.pvb[open]>summary{margin-bottom:8px}details.pvb .sec.wb,details.pvb .sec
 .runs{display:flex;flex-wrap:wrap;gap:12px;padding:0 22px 12px}.runs .m{width:240px}
 .vempty{margin:0 22px 14px;padding:14px;border:1px dashed var(--edge);border-radius:12px;color:var(--muted)}
 @media(max-width:640px){.nb{padding:8px 12px;top:44px;flex-wrap:nowrap;overflow-x:auto}.rp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.rp button,.nb button,.nb a{flex:none}.vw{padding:4px 12px 10px}.path{margin:0 12px 12px}.runs{padding:0 12px 12px}.runs .m{width:100%}.vempty{margin:0 12px 14px}}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=Barlow:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../../assets/bracket.css"><script src="../../assets/sitebar.js?v=20261228o" defer></script></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=Barlow:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../../assets/bracket.css"><script src="../../assets/sitebar.js" defer></script></head><body><div id="app"></div>
 <script>
 var D={"name":"SBTC Slow Pitch Minor League"};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -404,7 +404,7 @@ function league(sl){if(typeof SRC==='undefined')return;
   SRC=SRC.map(function(u){var i=u.indexOf('docs/t/');if(i>=0){var j=u.indexOf('/bracket.json',i);return u.slice(0,i)+'docs/t/'+sl+u.slice(j)}return '../'+sl+'/bracket.json'});
   last='';try{history.replaceState(null,'','#league='+sl)}catch(e){}load();}
 function bothNote(){var L=D.leagues;if(!L||L.length<2)return '';var maj=L.filter(function(x){return !x.minor})[0];
-  return '<div class="k-sub">⚾🌱 Two leagues share this channel, and <b>6★-and-under clubs can play in both</b>. <code>/signup</code> puts them in the Minor League first'+(maj?'; add <code>tournament:'+esc(maj.n)+'</code> to enter the Major League too':'')+'.</div>'}
+  return '<div class="k-sub">⚾🌱 Two leagues share this channel. <b>7.9★ and under</b> plays in the Minor League, <b>8★ and up</b> in the Major League. Once a club has been above 7.9★, it stays in the Majors for good. <code>/signup</code> picks the right one.</div>'}
 setTimeout(function(){var m=/league=([a-z0-9-]+)/i.exec(location.hash);if(m&&typeof SRC!=='undefined'&&SRC[0].indexOf('/'+m[1]+'/')<0)league(m[1])},0);
 function nowPanel(){
   if(!D.matches){var cl=D.signupClose,open=!cl||cl>Date.now();

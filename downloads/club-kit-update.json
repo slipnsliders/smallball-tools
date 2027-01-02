@@ -1,5 +1,5 @@
 {
-"version": "1.463.0",
+"version": "1.466.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "0a2141cdf072eba8b7322228053a520696f2cab00422cdaecdc54efe37ada286",
-"s": 4369304
+"h": "4a33087c0bc13a2f6df929fdef18111436ef851ef1acc4fc7a6b3e2dbdb8fe70",
+"s": 4392232
 },
 {
 "p": "kokoro/README.md",
@@ -198,8 +198,8 @@
 },
 {
 "p": "manifest.json",
-"h": "f4e0fab57a391ae503e1b7c1a5a923182e25d57f19bcaf6a269d763a8c4a9471",
-"s": 4386
+"h": "9d3e1686da6f56fdd4ab9b0f4d3730df5dcddd24ab37636e6c798974edcf9593",
+"s": 4499
 },
 {
 "p": "playlog.js",
@@ -417,6 +417,11 @@
 "s": 17954
 },
 {
+"p": "soccer-logos.js",
+"h": "adb02a8933015c0cc892db180366b08fdfeda7bb1eb31397168c8588e9e079f0",
+"s": 23520
+},
+{
 "p": "soccer-speed.js",
 "h": "2c2ae42bd3b932c4c66ac1c78fd120ed676030946c5bfe2b8935fd32709bd946",
 "s": 5605
@@ -428,8 +433,8 @@
 },
 {
 "p": "trainer-bridge.js",
-"h": "99b40b43ab8882801efc359a8121432b1011c28e495b505b022c19923908a4ba",
-"s": 314214
+"h": "3e5a3dbadce0d0f052c445ebca5c11c4473415a3d918a9c455f2621d96652912",
+"s": 314608
 },
 {
 "p": "twitch.js",

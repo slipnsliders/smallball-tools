@@ -1,0 +1,64 @@
+# ⚽ Soccer match results: about every 5 minutes, saves finished soccer matches to docs/soccer/matches.json (scripts/soccer-matches.mjs)
+# so Keep the Cup charges settle by themselves. Read-only on SmallBall; secret SB_COOKIE (Benton, Jan 1 2027: "On from now on").
+# GitHub starts scheduled jobs hours late, so each run keeps reading for 5 and a half hours and then starts the next one itself;
+# the timer below only brings it back if that chain ever breaks. To stop it: Actions > Soccer match results > Disable workflow.
+# Then it saves SmallBall's match report for each new match to docs/soccer/realstats/data/ (scripts/soccer-stats.mjs), for
+# smallball.club/soccer/realstats/. Commits only those files, as "Soccer results update": on a new result, or every 25 minutes or so to move its "checked" time.
+name: Soccer match results
+
+on:
+  schedule:
+    - cron: "18,48 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write   # to start the next run
+
+concurrency:
+  group: soccer-matches
+  cancel-in-progress: false
+
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # today's main, not main as it was when this run was queued
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read results every 5 minutes
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+          SOCCER_CACHE: ${{ runner.temp }}/soccer-cache.json
+        run: |
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          F="docs/soccer/matches.json docs/soccer/realstats/data"
+          save() {   # a push that fails is tried again on the next reading
+            git add $F; git diff --cached --quiet || git commit -q -m "Soccer results update"
+            [ -n "$(git log origin/main..HEAD --oneline)" ] || return 0
+            for i in 1 2 3; do
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              git rebase --abort 2>/dev/null || true; sleep 5
+            done
+            echo "::warning::Couldn't push this time, trying again on the next reading"
+          }
+          end=$(( $(date +%s) + 19800 )); good=0
+          while :; do
+            t=$(date +%s)
+            if out=$(node scripts/soccer-matches.mjs --cache "$SOCCER_CACHE" 2>&1); then good=1; else echo "::warning::This reading failed"; fi
+            echo "$(date -u +%H:%M)" $out
+            echo "stats:" $(node scripts/soccer-stats.mjs 2>&1) || true
+            save
+            [ $(( t + 300 )) -lt $end ] || break
+            s=$(( t + 300 - $(date +%s) )); sleep $(( s > 0 ? s : 1 ))
+          done
+          [ $good = 1 ]   # no reading worked: show the run as failed
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run soccer-matches.yml --ref main --repo "$GITHUB_REPOSITORY"

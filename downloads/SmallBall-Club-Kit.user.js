@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.463.0
+// @version      1.466.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -193,6 +193,1033 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   hook(); draw();
   setInterval(() => { if (!document.hidden) { hook(); draw(); } }, 500);
 })();
+// ⚽🖼 Club logos in SmallBall Soccer (Benton, Jan 1 2027: "Logos for teams as well"). The same idea as baseball's logos in kit.js: put one on
+// your club, and it takes the place of the round letters badge wherever soccer shows that club. Share it and every Club Kit player sees it.
+// ⚠️ Soccer club numbers start at 1000 and are NOT baseball's: #1008 is a different club in each game. So nothing here touches baseball's
+// logos: its own storage (sbxSocLogos), its own browser keys (sbx-soc-…) and its own list on the bot (/soclogos/, never /logos/).
+// It only reads the page and dresses it. Nothing is sent to SmallBall. The kit's logo switches (logos, logoshare) count here too.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
+  try { if (window.top !== window) return; } catch (_) { return; }
+  const root = document.documentElement; if (root.hasAttribute("data-sbx-soclogo")) return; root.setAttribute("data-sbx-soclogo", "");
+
+  const PX = 256, API = "https://smallball-bot.bamafan425.workers.dev/soclogos/", SHARED_KEY = "sbx-soc-shared", SENT_KEY = "sbx-soc-sent", STORE = "sbxSocLogos", LS_STORE = "sbx-store";
+  const MAKER = "https://slipnsliders.github.io/smallball-tools/logos/maker/", MAKER_ORIGIN = "https://slipnsliders.github.io";
+  const TOUCH = matchMedia("(pointer: coarse)").matches;
+  const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (_) { return {}; } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+  const on = (k) => jget("sbx-features")[k] !== false;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+  // ── storage ── computers: the add-on's own storage. Phones and iPads: the kit's localStorage box (sbx-store), beside baseball's.
+  const ext = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local ? chrome.storage.local : null;
+  let LOGOS = {}, SHARED = jget(SHARED_KEY).logos || {}, ver = 0;
+  const changed = () => { ver++; draw(); };
+  if (ext) {
+    ext.get([STORE], (r) => { LOGOS = (r && r[STORE]) || {}; changed(); });
+    chrome.storage.onChanged.addListener((ch, area) => { if (area === "local" && ch[STORE]) { LOGOS = ch[STORE].newValue || {}; changed(); } });
+  } else LOGOS = jget(LS_STORE)[STORE] || {};
+  function save(id, png) {   // resolves false when the browser has no room
+    const next = { ...LOGOS }; if (png) next[id] = png; else delete next[id];
+    const done = (ok) => { if (ok) { LOGOS = next; changed(); } return ok; };
+    if (!ext) return Promise.resolve(done(jset(LS_STORE, { ...jget(LS_STORE), [STORE]: next })));
+    return new Promise((res) => ext.set({ [STORE]: next }, () => res(done(!chrome.runtime.lastError))));
+  }
+
+  // ── shared logos ── read at most once an hour
+  async function loadShared() {
+    const c = jget(SHARED_KEY); if (!on("logoshare") || (c.at && Math.abs(Date.now() - c.at) < 36e5)) return;
+    try {
+      const r = await fetch(API + "index.json", { cache: "no-store" }); if (!r.ok) return;
+      const j = await r.json(); SHARED = j && typeof j === "object" ? j : {};
+      jset(SHARED_KEY, { at: Date.now(), logos: SHARED }); changed();
+    } catch (_) {}
+  }
+  const srcOf = (id) => (on("logos") && LOGOS[id]) || (on("logoshare") && SHARED[id] ? API + encodeURIComponent(id) + ".png?v=" + encodeURIComponent(SHARED[id]) : "");
+  const sig = (d) => (d ? d.length + ":" + d.slice(-32) : "");
+  const isShared = (id) => { const s = jget(SENT_KEY)[id]; return !!s && s.sig === sig(LOGOS[id]) && Number(SHARED[id]) === Number(s.at); };
+  async function share(id, name) {
+    const png = LOGOS[id], r = await fetch(API + "submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ club: id, name: name.slice(0, 60), image: png }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || "Couldn't send it right now");
+    jset(SENT_KEY, { ...jget(SENT_KEY), [id]: { sig: sig(png), at: j.at } });
+    SHARED = { ...SHARED, [id]: j.at }; jset(SHARED_KEY, { at: jget(SHARED_KEY).at || 0, logos: SHARED });
+  }
+
+  // ── whose badge is it? ── SmallBall's badge holds only the letters and colors, so the club comes from the link around or beside it.
+  const num = (h) => (/^#\/club\/(\d+)$/.exec(h || "") || [])[1] || "";
+  const pageClub = () => num(location.hash);
+  const playing = () => document.getElementById("pickclub")?.value || num(document.querySelector('#who a[href^="#/club/"]')?.getAttribute("href"));
+  const face = (k) => k.getAttribute("style") + "|" + k.textContent.trim();
+  function clubOf(k) {
+    const a = k.closest("a[href]"); if (a) return num(a.getAttribute("href"));
+    const top = k.parentElement; if (!top) return "";
+    if (top.classList.contains("clubtop")) return pageClub() || (/^#\/(lineup|training)$/.test(location.hash) ? playing() : "");
+    if (top.classList.contains("faceoff")) return top.querySelector(".crest") === k ? playing() : pageClub();
+    for (let p = top; p && p.matches("span, small, td, tr, .opp"); p = p.parentElement) {
+      const ids = new Set([...p.querySelectorAll('a[href^="#/club/"]')].map((x) => num(x.getAttribute("href"))).filter(Boolean));
+      if (ids.size) return ids.size === 1 ? [...ids][0] : "";
+    }
+    // a badge with no link (a match report's goals): the one club on this page with the same letters and colors
+    const same = new Set([...document.querySelectorAll('a[href^="#/club/"] .crest')].filter((x) => face(x) === face(k)).map((x) => num(x.closest("a").getAttribute("href"))));
+    return same.size === 1 ? [...same][0] : "";
+  }
+
+  function picture(src, cls) { const i = document.createElement("img"); i.className = cls; i.alt = ""; i.decoding = "async"; i.src = src; return i; }
+  function dress() {
+    document.querySelectorAll(".crest").forEach((k) => {
+      if (k.closest("#sbx-soclogo")) return;
+      const id = clubOf(k), mark = ver + ":" + id; if (k.dataset.sbxsl === mark) return; k.dataset.sbxsl = mark;
+      const src = id && srcOf(id); let i = k.querySelector(".sbx-sl-img");
+      if (!src) { i?.remove(); k.classList.remove("sbx-sl-has"); return; }
+      if (i && i.getAttribute("src") === src) return; i?.remove();
+      i = picture(src, "sbx-sl-img"); i.onload = () => k.classList.add("sbx-sl-has"); i.onerror = () => { i.remove(); k.classList.remove("sbx-sl-has"); };
+      k.append(i);
+    });
+    // lists and tables that show a club by its name alone: a small one before the name
+    document.querySelectorAll('tr a[href^="#/club/"], a.chip[href^="#/club/"]').forEach((a) => {
+      const id = num(a.getAttribute("href")), mark = ver + ":" + id; if (a.dataset.sbxsl === mark) return; a.dataset.sbxsl = mark;
+      a.querySelector(":scope > .sbx-sl-inl")?.remove();
+      const tr = a.closest("tr"); if (a.classList.contains("cnum") || a.querySelector(".crest") || (tr && tr.querySelector(".crest")) || !a.textContent.trim()) return;
+      const src = srcOf(id); if (!src) return;
+      const i = picture(src, "sbx-sl-inl"); i.onerror = () => i.remove(); a.prepend(i);
+    });
+  }
+
+  // ── making one ──
+  // ✂️ a picture on a white box loses the box (copied from kit.js, clearEdgeBackground: change both together)
+  function clearEdgeBackground(g, n, x0, y0, w, h) {
+    const im = g.getImageData(0, 0, n, n), d = im.data;
+    const mn = (i) => Math.min(d[i], d[i + 1], d[i + 2]), sat = (i) => Math.max(d[i], d[i + 1], d[i + 2]) - mn(i);
+    const isBg = (i) => d[i + 3] > 0 && mn(i) >= 208 && sat(i) <= 34;
+    const x1 = Math.min(n - 1, x0 + w - 1), y1 = Math.min(n - 1, y0 + h - 1);
+    const seen = new Uint8Array(n * n), stack = [], border = [];
+    for (let x = x0; x <= x1; x++) border.push([x, y0], [x, y1]);
+    for (let y = y0 + 1; y < y1; y++) border.push([x0, y], [x1, y]);
+    let edge = 0, edgeWhite = 0;
+    for (const [x, y] of border) {
+      const p = y * n + x, i = p * 4;
+      if (d[i + 3] === 0) continue;
+      edge++;
+      if (isBg(i)) { edgeWhite++; stack.push(p); }
+    }
+    // corners: a round or rounded-square patch has white corners even when its edges mostly touch the frame
+    const cornerWhite = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].filter(([cx, cy]) => { let k = 0; for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) { const x = cx === x0 ? cx + dx : cx - dx, y = cy === y0 ? cy + dy : cy - dy; if (isBg((y * n + x) * 4)) k++; } return k >= 6; }).length;
+    if (!edge || (edgeWhite / edge < 0.35 && cornerWhite < 3)) return false;   // not a white box: leave the picture alone
+    let changed = false;
+    while (stack.length) {
+      const p = stack.pop();
+      if (seen[p]) continue;
+      const i = p * 4;
+      if (!isBg(i)) continue;
+      seen[p] = 1; d[i + 3] = 0; changed = true;
+      const x = p % n, y = (p - x) / n;
+      if (x > 0) stack.push(p - 1); if (x < n - 1) stack.push(p + 1);
+      if (y > 0) stack.push(p - n); if (y < n - 1) stack.push(p + n);
+    }
+    if (!changed) return false;
+    // soften two rings along the cut: light, greyish edge pixels become see-through in step with how white they are
+    for (let ring = 0; ring < 2; ring++) {
+      const mark = [];
+      for (let p = 0; p < n * n; p++) {
+        const i = p * 4;
+        if (d[i + 3] === 0 || seen[p]) continue;
+        const x = p % n, y = (p - x) / n;
+        if (!((x > 0 && seen[p - 1]) || (x < n - 1 && seen[p + 1]) || (y > 0 && seen[p - n]) || (y < n - 1 && seen[p + n]))) continue;
+        const m = mn(i);
+        if (m < 150 || sat(i) > 70) continue;
+        const a = Math.max(0, Math.min(1, (255 - m) / (255 - 150)));
+        if (a > 0.02) for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, Math.round((d[i + c] - 255 * (1 - a)) / a)));
+        d[i + 3] = Math.round(d[i + 3] * a);
+        mark.push(p);
+      }
+      mark.forEach((p) => (seen[p] = 1));
+    }
+    g.putImageData(im, 0, 0);
+    return true;
+  }
+  async function square(file) {   // any picture, whole, centered in a see-through square
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Couldn't read that picture")); i.src = url; });
+      const W = img.naturalWidth || PX, H = img.naturalHeight || PX, box = PX * 0.92, z = Math.min(box / W, box / H), w = Math.max(1, Math.round(W * z)), h = Math.max(1, Math.round(H * z));
+      const c = document.createElement("canvas"); c.width = c.height = PX; const g = c.getContext("2d"), x = Math.round((PX - w) / 2), y = Math.round((PX - h) / 2);
+      g.imageSmoothingQuality = "high"; g.drawImage(img, x, y, w, h); clearEdgeBackground(g, PX, x, y, w, h); return c.toDataURL("image/png");
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test((v || "").trim()) ? v.trim() : d);
+  function soccerBall(g, cx, cy, r, dark) {
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = "#ffffff"; g.fill(); g.clip(); g.fillStyle = g.strokeStyle = dark; g.lineWidth = r * 0.06; g.lineJoin = "round";
+    const pent = (x, y, s, a) => { g.beginPath(); for (let i = 0; i < 5; i++) { const t = a + i * Math.PI * 0.4; g.lineTo(x + s * Math.cos(t), y + s * Math.sin(t)); } g.closePath(); g.fill(); };
+    pent(cx, cy, r * 0.34, -Math.PI / 2);
+    for (let i = 0; i < 5; i++) { const t = -Math.PI / 2 + i * Math.PI * 0.4; g.beginPath(); g.moveTo(cx + r * 0.3 * Math.cos(t), cy + r * 0.3 * Math.sin(t)); g.lineTo(cx + r * 0.72 * Math.cos(t), cy + r * 0.72 * Math.sin(t)); g.stroke(); pent(cx + r * 0.98 * Math.cos(t), cy + r * 0.98 * Math.sin(t), r * 0.34, t + Math.PI); }
+    g.restore(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.lineWidth = r * 0.07; g.strokeStyle = dark; g.stroke();
+  }
+  // ⚡ ready-made crests in the club's own colors, with its own letters
+  function quick({ letters, a, b }) {
+    const lum = (c) => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)); };
+    const far = (c) => (lum(c) > 140 ? "#111111" : "#ffffff"), trim = Math.abs(lum(a) - lum(b)) > 50 ? b : far(a), t = letters || "FC";
+    const draw = (fn) => { const c = document.createElement("canvas"); c.width = c.height = PX; const g = c.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; fn(g); return c.toDataURL("image/png"); };
+    const text = (g, px, y, col, edge, max = 170) => { const f = (s) => "800 " + s + 'px "Big Shoulders Display", Impact, "Arial Narrow Bold", sans-serif'; g.font = f(px); const w = g.measureText(t).width; if (w > max) g.font = f(Math.floor(px * max / w)); g.lineWidth = px * 0.16; g.strokeStyle = edge; g.strokeText(t, 128, y); g.fillStyle = col; g.fillText(t, 128, y); };
+    const shield = (g) => { g.beginPath(); g.moveTo(128, 10); g.quadraticCurveTo(180, 34, 232, 34); g.quadraticCurveTo(238, 176, 128, 246); g.quadraticCurveTo(18, 176, 24, 34); g.quadraticCurveTo(76, 34, 128, 10); g.closePath(); };
+    const rim = (g, path) => { for (const [w, c] of [[20, lum(trim) > 200 ? a : trim], [11, trim]]) { path(g); g.lineWidth = w; g.strokeStyle = c; g.stroke(); } };   // a white trim needs a dark edge, or it is lost on a white page
+    const frame = (g, path, inside) => { g.save(); path(g); g.fillStyle = a; g.fill(); g.clip(); inside(); g.restore(); rim(g, path); };
+    const round = (g) => { g.beginPath(); g.arc(128, 128, 116, 0, 7); g.closePath(); };
+    return [
+      ["Shield", draw((g) => { frame(g, shield, () => {}); soccerBall(g, 128, 184, 32, "#111111"); text(g, 92, 104, far(a), a); })],
+      ["Stripes", draw((g) => { frame(g, shield, () => { g.fillStyle = trim; for (const x of [56, 128, 200]) g.fillRect(x - 18, 0, 36, 256); }); g.fillStyle = a; g.fillRect(24, 78, 208, 84); rim(g, shield); text(g, 84, 122, far(a), a); })],
+      ["Roundel", draw((g) => { frame(g, round, () => {}); g.beginPath(); g.arc(128, 128, 84, 0, 7); g.fillStyle = trim; g.fill(); text(g, 92, 132, far(trim), trim, 130); })],
+      ["Ball", draw((g) => { soccerBall(g, 128, 128, 112, a === "#ffffff" ? "#111111" : a); text(g, 100, 132, a === "#ffffff" ? "#111111" : a, "#ffffff", 190); })],
+    ];
+  }
+  const prompt = (c) => 'Design a logo for a soccer club called "' + c.name + '". Make it a bold, simple soccer crest: one strong central image that fits the name (a mascot or symbol), inside a shield or circle, using the team colors ' + c.a + " and " + c.b + " plus white. Flat vector style, thick clean outlines, high contrast, no gradients or tiny details, so it still reads at 24 pixels wide. Keep text to the letters " + c.letters + " at most, or no text. Center it with a little padding on a plain white background. Square image, 1024×1024. It must be original: don't copy or imitate any real team's logo.";
+
+  // ── the buttons on your own club's page ──
+  // SmallBall's page only shows the Overview / Lineup / Training row on a club of yours
+  const mine = (id) => !!id && !!document.querySelector('nav.subnav a.on[href="#/club/' + id + '"]');
+  const sentTo = new Set();
+  function me(id) {
+    const top = document.querySelector(".clubtop"), h = top && top.querySelector("h1"), k = top && top.querySelector(":scope > .crest"); if (!h || !k) return null;
+    return { id, name: [...h.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(" ").trim() || "My club", letters: k.querySelector(":scope > span")?.textContent.trim() || "", a: hex(k.style.getPropertyValue("--a"), "#16a34a").toLowerCase(), b: hex(k.style.getPropertyValue("--b"), "#ffffff").toLowerCase() };
+  }
+  let open = false, say = "";
+  function tools() {
+    const id = pageClub(), old = document.getElementById("sbx-soclogo"), c = on("logos") && mine(id) && me(id);
+    if (!c) { old?.remove(); open = false; say = ""; return; }
+    const has = !!LOGOS[id], sh = has && on("logoshare") && isShared(id), key = [id, ver, open, say, sh, on("logoshare")].join("|");
+    if (old && old.dataset.key === key) return;
+    const el = document.createElement("div"); el.id = "sbx-soclogo"; el.dataset.key = key;
+    const btn = (act, t, cls = "") => '<button type="button" class="sbx-sl-b ' + cls + '" data-sl="' + act + '">' + t + "</button>";
+    el.innerHTML = '<div class="sbx-sl-row"><button type="button" class="sbx-sl-b" data-sl="open" aria-expanded="' + open + '">🖼️ ' + (has ? "Logo" : "Add a logo") + (open ? " ▴" : " ▾") + "</button>" +
+      (has && on("logoshare") ? (sh ? '<span class="sbx-sl-ok">✅ Everyone with the Club Kit sees this logo</span>' : btn("share", "📤 Share with everyone", "sbx-sl-main")) : "") + '<span class="sbx-sl-say" role="status">' + esc(say) + "</span></div>" +
+      (open ? '<div class="sbx-sl-box"><div class="sbx-sl-row">' + btn("file", has ? "Change picture" : "Upload a picture") + btn("maker", "🎨 Logo maker") + btn("prompt", "📋 Copy a ChatGPT prompt") + (has ? btn("del", "Remove") : "") + "</div>" +
+        '<p class="sbx-sl-p"><b>⚡ Quick logo.</b> Ready-made in your colors, with your letters. Pick one.</p><div class="sbx-sl-grid">' + quick(c).map(([n, u], i) => '<button type="button" class="sbx-sl-q" data-q="' + i + '"><img src="' + u + '" alt=""><span>' + n + "</span></button>").join("") + "</div>" +
+        '<p class="sbx-sl-p">Best: a square picture, 256×256 or bigger, one bold shape, on a white or see-through background. Use your own art, or art you may use. No real teams’ logos.</p><textarea class="sbx-sl-t" readonly hidden aria-label="ChatGPT prompt"></textarea></div>' : "") +
+      '<input type="file" accept="image/*" hidden aria-label="Choose a logo picture">';
+    const note = (t) => { say = t; tools(); }, file = el.querySelector("input");
+    const put = async (png, t) => { say = ""; note((await save(id, png)) ? t : "Your browser has no room left to keep a logo."); };
+    file.onchange = async () => { const f = file.files && file.files[0]; if (!f) return; try { await put(await square(f), "Your logo is on."); } catch (e) { note(e.message); } };
+    let asked = 0;
+    el.onclick = async (e) => {
+      const q = e.target.closest("[data-q]"), b = e.target.closest("[data-sl]"), act = b && b.dataset.sl;
+      if (q) return put(quick(c)[+q.dataset.q][1], "Your logo is on.");
+      if (act === "open") { open = !open; return note(""); }
+      if (act === "file") return file.click();
+      if (act === "del") return put(null, "Your logo is off." + (SHARED[id] ? " The shared one still shows." : ""));
+      if (act === "maker") { sentTo.add(id); window.open(MAKER + "?sport=soccer&club=" + id + "&name=" + encodeURIComponent(c.name) + "&letters=" + encodeURIComponent(c.letters) + "&c1=" + encodeURIComponent(c.a) + "&c2=" + encodeURIComponent(c.b), "sbx-soclogomaker"); return; }   // its own tab: baseball's Logo Maker tab belongs to a baseball page
+      if (act === "prompt") { const t = el.querySelector(".sbx-sl-t"); try { await navigator.clipboard.writeText(prompt(c)); b.textContent = "✅ Copied. Paste it into ChatGPT"; } catch (_) { t.hidden = false; t.value = prompt(c); t.select(); } return; }
+      if (act !== "share") return;
+      if (Date.now() - asked > 15000) { asked = Date.now(); b.textContent = "✋ Only a logo you made or may use. Tap again to share"; setTimeout(() => { if (b.isConnected && !b.disabled) b.textContent = "📤 Share with everyone"; }, 15000); return; }
+      b.disabled = true; b.textContent = "Sending…";
+      try { await share(id, c.name); say = ""; changed(); } catch (x) { asked = 0; b.disabled = false; b.textContent = "⚠️ " + x.message; }
+    };
+    const f = old && old.contains(document.activeElement) && document.activeElement.dataset.sl;
+    if (old) old.replaceWith(el); else document.querySelector(".clubtop").after(el);
+    if (f) el.querySelector('[data-sl="' + f + '"]')?.focus();
+  }
+  // 🎨 the Logo Maker hands the finished picture back here
+  addEventListener("message", (e) => {
+    const d = e.data; if (e.origin !== MAKER_ORIGIN || !d || d.type !== "sbx-soc-logo") return;
+    const id = String(d.club || ""); if (!/^\d{4,12}$/.test(id) || !(sentTo.has(id) || mine(id))) return;
+    if (typeof d.png !== "string" || d.png.length > 6e5 || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.png)) return;
+    save(id, d.png);
+  });
+
+  const CSS = `
+.crest.sbx-sl-has{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;position:relative}
+.crest>.sbx-sl-img{position:absolute;width:1px;height:1px;opacity:0}
+.crest.sbx-sl-has>.sbx-sl-img{position:static;display:block;width:100%;height:100%;object-fit:contain;opacity:1;margin:0;max-width:none}
+.crest.sbx-sl-has>span{position:absolute!important;width:1px;height:1px;padding:0!important;overflow:hidden;clip-path:inset(50%)}
+.sbx-sl-inl{display:inline-block!important;width:22px;height:22px;object-fit:contain;vertical-align:middle;margin:0 6px 0 0}
+#sbx-soclogo{margin:10px 0 4px;color:var(--ink,#111);font:500 14px/1.4 Barlow,system-ui,sans-serif}
+#sbx-soclogo *{box-sizing:border-box}
+#sbx-soclogo .sbx-sl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sbx-soclogo button{all:unset;box-sizing:border-box;cursor:pointer}
+#sbx-soclogo .sbx-sl-b{min-height:${TOUCH ? 44 : 34}px;display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--line,#cbd5e1);border-radius:999px;background:var(--panel,#fff);color:var(--ink,#111);font:700 14px/1.2 Barlow,system-ui,sans-serif}
+#sbx-soclogo .sbx-sl-b:hover{border-color:var(--ink-2,#333)}
+#sbx-soclogo .sbx-sl-main{background:#f5b301;border-color:#f5b301;color:#111}
+#sbx-soclogo button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+#sbx-soclogo .sbx-sl-box{margin-top:10px;padding:14px;max-width:640px;border:1px solid var(--line,#cbd5e1);border-radius:12px;background:var(--panel,#fff)}
+#sbx-soclogo .sbx-sl-p{margin:12px 0 8px}
+#sbx-soclogo .sbx-sl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#sbx-soclogo .sbx-sl-q{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line,#cbd5e1);border-radius:10px;font:700 13px/1.2 Barlow,system-ui,sans-serif}
+#sbx-soclogo .sbx-sl-q:hover{border-color:#f5b301}
+#sbx-soclogo .sbx-sl-q img{width:64px;height:64px}
+#sbx-soclogo .sbx-sl-t{width:100%;height:110px;font:13px/1.4 system-ui,sans-serif}`;
+  function draw() {
+    if (!document.getElementById("sbx-soclogo-css")) { const s = document.createElement("style"); s.id = "sbx-soclogo-css"; s.textContent = CSS; (document.head || root).append(s); }
+    dress(); tools();
+  }
+  let due = 0; const soon = () => { if (!due) due = setTimeout(() => { due = 0; draw(); }, 80); };
+  let sw = ""; const look = () => { const n = on("logos") + "|" + on("logoshare"); if (n !== sw) { sw = n; ver++; } if (!document.hidden) { draw(); loadShared(); } };
+  look(); addEventListener("hashchange", () => { open = false; say = ""; soon(); });
+  // the page redraws its lists by itself: badges that came back plain are dressed again right away
+  const view = document.getElementById("view") || document.body; new MutationObserver(soon).observe(view, { childList: true, subtree: true });
+  const who = document.getElementById("who"); if (who) new MutationObserver(soon).observe(who, { childList: true, subtree: true });
+  setInterval(look, 3000); document.addEventListener("visibilitychange", look);
+})();
+if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\/soccer(?:\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {
+// 📍 Soccer Standard Trainer stations (Benton, Jan 1 2027: "Too much going on with the drills. Can they just be permanent on the field like actual stations? Shooting line
+// is great. Combine it with keeper training. 1 man at a time shooting. Can put 2 men on deck for shooting. 1 man keeper training. Man can shoot without keeper ideally.
+// Then a dribble box, passing circle, and 1on1 zone.")
+//  - Four stations painted on the grass for good, all running at once. You pick who goes to each; everyone else rests. Each keeps its own ball.
+//  - A station trains its own skills only. A rep in another skill earns nothing and spends no TP (the page's own count for it is emptied before the page reads it).
+//    Boots Off is a switch (Benton: "Boots off is a setting really not a drill"): on = no Running or Reaction anywhere; off = they count at the stations too.
+//  - Shooting line and passing rate stay under the Deluxe Trainer's ("Don't wanna step on DT toes").
+//  - SmallBall's own open field is a switch in the trainer settings (sbx-soc-open = "1"). Nothing is sent or read here, and your lineup is never touched. Deluxe Trainer: always off.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocDrills) return;
+  const FX = 16777216, $ = (id) => document.getElementById(id), KEY = "sbx-soc-drill";
+  const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"], AIMS = ["kickPower", "aim"];
+  // max: how many men a station takes. Places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
+  const DRILLS = {
+    open: { name: "Open field", use: ["Press Send all and everyone spreads out over the whole field.", "Or tap men one at a time to send only the ones you want. Tap a man again to rest him.", "Your stations come back when you turn this off in Trainer settings."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
+    stations: { name: "Stations", use: ["Pick a station, then the men you want there. Press a man again to rest him.", "Shooting line: one man shoots while two wait on deck. They take turns, with or without a keeper.", "Rotate moves men on to the next station. Or carry a man there yourself."], tip: "Four stations, all running at once. Each one trains its own skills.", at: [
+      { name: "Shooting line", box: 1, x: -39, y: 0, reps: ["kickPower", "aim"], max: 3 },
+      { name: "Dribble box", sq: 1, x: -6, y: -18, r: 10, reps: ["dribble", "drive", "intercept"], job: "drive", max: 4 },
+      { name: "Passing circle", x: -14, y: 2, r: 9, reps: ["kickPower", "aim", "intercept"], job: "", max: 5 },
+      { name: "1-on-1", duel: 1, x: -6, y: 23, r: 10, reps: [], job: "", max: 3 }] }
+  };
+  const OPEN = "sbx-soc-open", home = () => { try { return localStorage.getItem(OPEN) === "1" ? "open" : "stations"; } catch (_) { return "stations"; } };
+  let drill = home(), D = null, note = "", boots = true;
+  const NORUN = ["runPower", "reaction"];
+  try { boots = localStorage.getItem(KEY) !== "off"; } catch (_) {}   // on until you turn it off: otherwise most of the TP goes into Running and Reaction
+  const setBoots = (v) => { boots = !!v; try { localStorage.setItem(KEY, boots ? "boots" : "off"); } catch (_) {} draw(); };   // stays as you left it, whatever drill you pick
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false; } catch (_) { return true; } };
+  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
+  const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
+
+  // ---- reps that count
+  const hooked = new WeakSet(), dropped = new Map();   // dropped: where you last let go of each man
+  function hook(f) {
+    if (!f || hooked.has(f) || typeof f.step !== "function" || !f.team) return;
+    const step = f.step;
+    f.step = function (ms) {
+      const before = D?.f === this && isStNow ? Array.from({ length: 15 }, (_, i) => { const l = this.team.getPlayer(i)?.live?.(); return l && AIMS.map((k) => l[k].train_); }) : [];
+      const r = step.call(this, ms);
+      if (wanted() && (boots || D) && isStNow) for (let i = 0; i < 15; i++) {
+        const live = this.team.getPlayer(i)?.live?.(); if (!live) continue;
+        const can = D && D.f === this ? D.reps(i) : null;
+        // a kick from the box counts for a lot, and here nobody has to run for the ball. One part in four counts here, so DT keeps its edge. TP is spent only on what counts
+        if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 4); });
+        for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots : can && !can.includes(k)))) live[k].train_ = 0;
+      }
+      return r;
+    };
+    // where you let go of a man. He trails behind your hand, so after a quick flick he can land short: the spot you meant still counts
+    const put = f.put;
+    if (typeof put === "function") f.put = function (b, x, y, ...a) { const r = put.call(this, b, x, y, ...a); const i = this.who(b); dropped.set(i, [x, y]); if (D && D.f === this && D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); return r; };
+    hooked.add(f);
+  }
+  let isStNow = false;
+
+  // ---- drills
+  function stop() {
+    if (!D) return; const d = D; D = null;
+    for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep", "shootOut"]) delete d.act[k];
+    for (const i of d.grp.keys()) d.f.job(i, "");
+    try { d.f.positions({}, (i) => d.f.station(i) === "play"); } catch (_) {}
+  }
+  // everyone back to his place. SmallBall's Positions leaves a resting keeper resting, so the last man who kept goal goes back there too
+  let keeper = 0;
+  function out() {
+    const t = T(); if (!t) return; $("fill")?.click();
+    setTimeout(() => { const f = T()?.field; if (f !== t.field || t.club.men.some((m, i) => f.station(i) === "goal")) return; if (t.club.men[keeper]?.tp >= 5) f.go(keeper, "goal"); }, 150);
+  }
+
+  // ---- who goes where (Benton, Jan 1: "I need to be able to pick WHO is going out to do each drill! We should limit each station to 3-5 players").
+  // You pick a station, then tap men into it. Everyone you didn't pick rests. picks is the one list everything else follows.
+  // a man on his own shoots from two spots in turn: standing still on one, he never gave the keeper time for a single save
+  const SOLO = [[-37.5, -5], [-37.5, 5]], LINE = [[-39.5, 0], [-36.4, 2.2], [-34.4, 4.4]], COL = ["#ffd34d", "#ff9ad5", "#5cc8ff", "#86efac"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
+  let picks = { g: DRILLS[drill].at.map(() => []), goal: -1 }, aim = drill === "open" ? "play" : "g0", calls = 0, busy = false, at0 = 0, whose = "";
+  const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, none = () => ({ g: def().at.map(() => []), goal: -1 });
+  const spot = (i) => { if (!has()) { const s = T()?.field?.station(i); return s === "goal" || s === "play" ? s : ""; } const g = picks.g.findIndex((l) => l.includes(i)); return g >= 0 ? "g" + g : picks.goal === i ? "goal" : ""; };
+  const short = (i) => T().club.men[i].name.trim().split(/\s+/).pop();
+  const clubOf = (c) => c.name + "|" + c.men.map((m) => m.name).join();
+  const memory = (v) => { try { const all = JSON.parse(localStorage.getItem(LAST) || "{}") || {}, k = T().club.club_id || T().club.name; if (!v) return all[k]?.[drill] || null; (all[k] ||= {})[drill] = v; localStorage.setItem(LAST, JSON.stringify(all)); } catch (_) {} return null; };
+  const empty = () => picks.goal < 0 && !picks.g.some((l) => l.length);
+  function choose(id) {
+    if (!DRILLS[id] || id === drill) return draw(); try { id === "open" ? localStorage.setItem(OPEN, "1") : localStorage.removeItem(OPEN); } catch (_) {}
+    stop(); calls++; busy = false; drill = id; note = ""; dropped.clear(); picks = none(); aim = has() ? "g0" : "play"; if (has()) sync(); else T()?.field?.setBalls?.(Math.min(3, T().club.balls ?? 3)); draw();
+  }
+  // take him out of wherever he is, then put him in v. False = no room or no TP
+  function place(i, v) {
+    const t = T(), m = t?.club.men[i]; if (!m) return false; note = "";
+    if (v !== "rest" && m.tp < 5) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
+    if (!has()) { t.field.go(i, v); draw(); return true; }
+    const g = v[0] === "g" && v !== "goal" ? +v.slice(1) : -1; if (v !== "goal" && v !== "rest" && !picks.g[g]) return false;
+    if (g >= 0 && !picks.g[g].includes(i) && full(g)) { note = fullNote(g); draw(); return false; }
+    if (spot(i) === v) return true;
+    picks.g = picks.g.map((l) => l.filter((x) => x !== i)); if (picks.goal === i) picks.goal = -1;
+    if (v === "goal") picks.goal = i; else if (g >= 0) picks.g[g].push(i);
+    sync(); draw(); return true;
+  }
+  // a tap on a man: into the station you're filling, or back to the rest area if he's already there. A full station hands over to the next one
+  function pick(i) {
+    if (spot(i) === aim) return place(i, "rest"); if (!place(i, aim) || !has()) return;
+    if (aim === "goal" ? picks.goal >= 0 : full(+aim.slice(1))) { const n = picks.g.findIndex((l, g) => !full(g)); if (n >= 0) aim = "g" + n; } draw();
+  }
+  function fill() {
+    const t = T(); if (!t) return; note = ""; if (!has()) { out(); return draw(); }
+    const free = t.club.men.map((m, i) => i).filter((i) => !spot(i) && t.club.men[i].tp >= 5).sort((a, b) => t.club.men[b].tp - t.club.men[a].tp);
+    if (!free.length && empty()) { note = "Nobody has the TP to train right now."; return draw(); }
+    if (picks.goal < 0 && free.length) { const k = (i) => t.club.men[i].skill.catchSkill + t.club.men[i].skill.jumpSkill, b = free.reduce((a, i) => (k(i) > k(a) ? i : a)); picks.goal = b; free.splice(free.indexOf(b), 1); }
+    for (const i of free) { const room = picks.g.filter((l, g) => !full(g)); if (!room.length) break; room.reduce((a, x) => (x.length < a.length ? x : a)).push(i); }
+    sync(); draw();
+  }
+  function clear() { note = ""; picks = none(); if (has()) { aim = "g0"; sync(); } draw(); }
+  const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
+  function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
+  // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
+  function sync() {
+    const me = ++calls, t = T(); if (!t) return; const f = t.field, from = Date.now(), told = new Map(); let begun = false; busy = true;
+    if (!empty()) memory({ g: picks.g.map((l) => l.map((i) => t.club.men[i].name)), goal: t.club.men[picks.goal]?.name || "" });
+    const go = () => {
+      if (me !== calls) return; if (T()?.field !== f || !isST()) { busy = false; return; }
+      const now = Date.now(); let ready = !!f.openAct, all = ready;
+      if (!t.ground.hand) for (let i = 0; i < 15; i++) { const v = spot(i), w = v === "goal" ? v : v ? "play" : "rest"; if (f.station(i) === w) continue; all = false; if (w === "play") ready = false; if (now - (told.get(i) || 0) > 1500) { told.set(i, now); f.go(i, w); } }
+      if (!begun && now - from > 600 && (ready || now - from > 4000)) { begun = true; start(drill, picks.g); }
+      if (begun && (all || now - from > 9000)) { busy = false; at0 = now; return; }
+      setTimeout(go, 200);
+    };
+    go();
+  }
+  // you carried a man, or one ran out of TP: the list follows the field
+  const off = new Map();
+  function settle(t) {
+    const k = clubOf(t.club); if (k !== whose) { const first = !whose; whose = k; if (!first && has()) { stop(); calls++; busy = false; picks = none(); aim = "g0"; note = ""; } }
+    if (!has() || busy || window.__sbxSocSt?.arming || t.ground.hand || !isStNow || Date.now() - at0 < 1000) { off.clear(); return; }
+    const f = t.field; let redo = false;
+    for (let i = 0; i < 15; i++) {
+      const v = spot(i), w = v === "goal" ? v : v ? "play" : "rest", s = f.station(i); if (s === w) { off.delete(i); continue; }
+      const n = (off.get(i) || 0) + 1; off.set(i, n); if (n < 2 || !s) continue; off.delete(i);
+      if (v) { picks.g = picks.g.map((l) => l.filter((x) => x !== i)); if (picks.goal === i) picks.goal = -1; if (D) { D.grp.delete(i); } }
+      if (s === "goal") { picks.goal = i; redo = true; }
+      else if (s === "play") { const p = f.body(f.bodyOf(i)).getD2(), [x, y] = dropped.get(i) || [p.getX() / FX, p.getY() / FX], g = near(def().at, x, y); if (!full(g)) picks.g[g].push(i); else note = `${def().at[g].name} is full (${def().at[g].max} men). ${short(i)} goes back to rest.`; redo = true; }
+    }
+    if (redo) sync();
+  }
+  const near = (at, x, y) => { let to = 0, best = 1e9; at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : Math.hypot(x + 41, y)) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < best) { best = q; to = n; } }); return to; };
+
+  // the drill itself, with the men in groups (man numbers, one list per station)
+  function start(id, groups) {
+    stop(); const t = T(), def = DRILLS[id]; if (!t || !def.at.length || !isST()) return draw();
+    const f = t.field, act = f.openAct; if (!act) { note = "The field is still getting ready. Try again in a moment."; return draw(); }
+    const grp = new Map(), at = def.at, homes = {};   // man -> group number
+    groups.forEach((l, g) => l.forEach((i) => { if (f.station(i) === "play") grp.set(i, g); })); if (!grp.size && f.station(picks.goal) !== "goal") return draw(); const pass = (n) => !at[n].box && !at[n].duel;
+    const rings = at.map((z, n) => n).filter((n) => !at[n].box && [...grp.values()].includes(n));
+    at.forEach((z, n) => { if (z.box) return; const us = [...grp].filter((e) => e[1] === n).map((e) => e[0]); us.forEach((i, k) => {
+      const a = 2 * Math.PI * k / us.length; homes[i] = [z.x + Math.cos(a) * z.r * .8, z.y + Math.sin(a) * z.r * .8]; }); });
+    act.calmStrikers?.();
+    D = { id, f, act, ground: t.ground, grp, at, set: new Map(), want: new Map(), ball: new WeakMap(),
+      reps(i) { const g = grp.get(i); if (f.bodyOf(i) >= 0 && f.station(i) === "goal") return KEEP; if (g === undefined) return all; if (at[g].duel) { const p = d0.pair?.get(g); return !p ? [] : p[0] === i ? ["dribble", "drive"] : p[1] === i ? ["intercept"] : []; } return at[g].reps; } };
+    const d0 = D, all = [...new Set(at.flatMap((z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps))];
+    const d = D, who = (b) => grp.get(f.who(act.indexOf(b)));
+    // each ball belongs to one group: only its men chase it, press it and get the pass
+    const own = (b) => { if (!rings.length) return -1; let g = d.ball.get(b); if (g === undefined) { const all = [act.playBall, ...act.extras].filter(Boolean), n = all.indexOf(b); g = rings[(n < 0 ? 0 : n) % rings.length]; d.ball.set(b, g); } return g; };
+    const P = Object.getPrototypeOf(act); let only = null;
+    act.inPlay = function () { const l = P.inPlay.call(this); return only === null ? l : l.filter((m) => { const g = who(m); return g === undefined || g === only; }); };
+    act.others = function (m) { const g = who(m), l = P.others.call(this, m), same = g === undefined ? l : l.filter((o) => who(o) === g); return same.length ? same : l; };
+    for (const k of ["chase", "press"]) act[k] = function (b, ...a) { const keep = only; only = b === this.keeperBall ? null : own(b); try { return P[k].call(this, b, ...a); } finally { only = keep; } };
+    // a man looks for the ball of his own group, never the nearest one of somebody else's
+    const among = (g, a, fn) => { const pb = a.playBall, ex = a.extras, mine = [pb, ...ex].filter((b) => b && own(b) === g), keep = only; a.playBall = mine[0] || null; a.extras = mine.slice(1); only = g; try { return fn(); } finally { a.playBall = pb; a.extras = ex; only = keep; } };
+    act.roam = function (m) { const g = who(m); if (g === undefined || !rings.includes(g)) return P.roam.call(this, m);
+      const h = this.homes.get(this.indexOf(m)); if (!h) return among(g, this, () => P.roam.call(this, m));
+      const C = Object.getPrototypeOf(m.getD2()).constructor; m.runTo_1(new C().$D2_2(Math.round((h[0] + (Math.random() - .5) * 5) * FX), Math.round((h[1] + (Math.random() - .5) * 5) * FX))); };
+    act.stir = function () { for (const g of rings.filter(pass)) among(g, this, () => P.stir.call(this)); };
+    // passing groups: a loose ball that left the ring goes back to the middle of it, and a man without it stays near his spot on the ring
+    act.sweep = function () {
+      P.sweep.call(this);
+      for (const b of [this.playBall, ...this.extras]) { const z = b && at[own(b)]; if (!z || z.box || z.duel || b.takenBy() || this.lure?.ball === b) continue;
+        const p = b.at(), x = p.getX() / FX, y = p.getY() / FX; if (Math.hypot(x - z.x, y - z.y) < z.r + 5) continue;
+        const m = f.body(0), C = Object.getPrototypeOf(m.getD2()).constructor; b.stop(); b.standAt_1(new C().$D2_2(Math.round(z.x * FX), Math.round(z.y * FX))); }
+    };
+    if (at.some((z) => z.duel)) duels(d, P, among, own);
+    for (const [i, g] of grp) if (at[g].job) f.job(i, at[g].job);
+    f.setBalls(Math.min(t.club.balls ?? 3, rings.length));   // one ball for each station that needs one
+    f.places(homes);
+    for (const [i, xy] of Object.entries(homes)) d.set.set(+i, xy);
+    // the box: each man gets a shooting spot, the same note the page makes when you carry a man into the box, and he runs there himself. Orders go through its own queue
+    let Order = null; const send = f.send; try { f.send = (a) => { Order = a.constructor; }; f.focus(-1); } finally { if (Object.hasOwn(f, "send")) delete f.send; if (f.send !== send) f.send = send; }
+    const line = [...grp].filter((e) => at[e[1]].box).map((e) => e[0]);
+    line.forEach((i, k) => { const [x, y] = LINE[Math.min(k, LINE.length - 1)]; d.set.set(i, "box");
+      f.send(new Order(() => { const n = f.bodyOf(i), b = f.body(n); act.homes.set(n, [x, y]); act.noise.set(n, [0, 0]); act.strikers.set(b, { at: [x, y], ball: null, shot: -1e9 + k, sent: act.ms, since: act.ms }); act.zoneTraining_1(b); })); });
+    if (line.length) inLine(d);
+    draw();
+  }
+  // one man shoots at a time, like the Deluxe Trainer's Shots (Benton, Jan 1: "Shooting line in DT is 1 at a time? Ours too", "Two men taking turns"): the man at the front shoots, then
+  // goes to the back of the line and the next one steps up. SmallBall's own shot, just never two at once
+  function inLine(d) {
+    const act = d.act, P = Object.getPrototypeOf(act); let said = "", shot = 0, side = 0;
+    act.shootOut = function (ms) {
+      const l = this.striking().sort((a, b) => this.strikers.get(a).shot - this.strikers.get(b).shot); if (!l.length || this.magnet) return P.shootOut.call(this, ms);
+      // a moment after each shot everyone moves up
+      const solo = l.length === 1, key = l.map((b) => this.indexOf(b)).join() + (solo ? side : ""); if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = solo ? SOLO[side] : LINE[Math.min(k, LINE.length - 1)], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
+      const z = this.strikers.get(l[0]), p = l[0].getD2(), up = said === key && Math.hypot(z.at[0] - p.getX() / FX, z.at[1] - p.getY() / FX) <= 1.6, next = this.nextShot; if (!up) this.nextShot = Infinity;
+      const was = this.nextShot, r = P.shootOut.call(this, ms); if (this.nextShot !== was) { shot = this.ms; side = 1 - side; this.nextShot = this.ms + 1900; } else if (!up) this.nextShot = next;
+      return r;
+    };
+  }
+  // Rotate: the men who have been at a station longest (two at most) move on to the next one that has men. Nobody's station grows or shrinks; the keeper stays
+  const turns = () => !!D && picks.g.filter((l) => l.length).length > 1;
+  function rotate() {
+    if (!turns()) return; const on = picks.g.map((l, n) => n).filter((n) => picks.g[n].length), k = Math.min(2, ...on.map((n) => picks.g[n].length)), was = picks.g, g = was.map((l) => [...l]);
+    on.forEach((n, q) => { const from = on[(q + on.length - 1) % on.length]; g[n] = [...was[n].slice(k), ...was[from].slice(0, k)]; });
+    picks.g = g; note = ""; start(drill, g);
+  }
+  // 1-on-1: in each zone one man has the ball and keeps driving it away from the other; the rest of the group waits at the edge. Turns change every 12 seconds of practice
+  function duels(d, P, among, own) {
+    const { act, f, at } = d, B = Object.fromEntries(["haveBall_2", "sweep", "stir", "roam", "chase", "press"].map((k) => [k, act[k]])), mine = (b) => b !== act.keeperBall && !!at[own(b)]?.duel; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map();
+    const body = (i) => f.body(f.bodyOf(i)), men = (g) => [...d.grp].filter((e) => e[1] === g && f.station(e[0]) === "play").map((e) => e[0]);
+    const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
+    const deal = () => at.forEach((z, g) => { if (!z.duel) return; const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
+    deal();
+    act.haveBall_2 = function (m, b) {
+      const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = d.pair.get(g);
+      if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return B.haveBall_2.call(this, m, b);
+      this.chasers.delete(b);
+      // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
+      const t = (tries.get(b) || 0) + 1; tries.set(b, t);
+      if (i !== p[0] || t > 3) { const a = Math.random() * 2 * Math.PI; b.stop(); b.standAt_1(spot(m, z.x + Math.cos(a) * z.r * .6, z.y + Math.sin(a) * z.r * .6)); this.zoneTraining_1(m); return; }
+      const [x, y] = xy(m), [ex, ey] = p[1] === undefined || p[1] === i ? [z.x, z.y] : xy(body(p[1])); let best = null, far = -1;
+      for (let n = 0; n < 8; n++) { const a = Math.random() * 2 * Math.PI, q = [z.x + Math.cos(a) * z.r * .75, z.y + Math.sin(a) * z.r * .75], s = Math.hypot(q[0] - ex, q[1] - ey) - .3 * Math.abs(Math.hypot(q[0] - x, q[1] - y) - 7); if (s > far) { far = s; best = q; } }
+      m.driveTo(b, spot(m, ...best));
+    };
+    act.sweep = function () {
+      if (this.clock - since > 12) { since = this.clock; turn++; deal(); }
+      tries.clear(); B.sweep.call(this);
+    };
+    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || d.pair.get(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
+    const go = function (b, holder) {
+      const g = own(b), p = d.pair.get(g); if (!p?.length) return;
+      const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
+      if (!holder) { if (!a.tackling()) a.gotoBall(b); if (e && !e.tackling()) e.gotoBall(b); this.chasers.set(b, e ? [a, e] : [a]); return; }
+      if (holder !== a) return;
+      if (e && !e.tackling()) { const [x, y] = xy(e), [hx, hy] = xy(a); e.gotoBall(b); this.chasers.set(b, [e]); if (Math.hypot(x - hx, y - hy) > 12) return; }
+    };
+    act.chase = function (b, ...a) { return mine(b) ? go.call(this, b, null) : B.chase.call(this, b, ...a); };
+    act.press = function (b, m, ...a) { return mine(b) ? go.call(this, b, m) : B.press.call(this, b, m, ...a); };
+  }
+  // a man carried somewhere else joins the group he was dropped in
+  function follow() {
+    const d = D; if (!d) return;
+    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); calls++; busy = false; picks = none(); aim = has() ? "g0" : "play"; return; }
+    for (const [i, [x, y, at]] of d.want) {
+      if (Date.now() - at < 600 || d.ground.hand) continue; d.want.delete(i); if (d.f.station(i) !== "play") continue;
+      let to = -1, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : 1e8) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < near) { near = q; to = n; } });
+      if (to >= 0 && to !== d.grp.get(i)) { if (!place(i, "g" + to)) { const n = note; sync(); note = n; draw(); } return; }
+    }
+    for (const [i, g] of d.grp) {
+      const b = d.f.bodyOf(i), h = d.act.homes.get(b), was = d.set.get(i); if (!h || d.f.station(i) !== "play") continue;
+      if (was === "box" ? d.act.strikers.has(d.f.body(b)) : was && Math.hypot(h[0] - was[0], h[1] - was[1]) < .5) continue;
+      if (was === "box" && !d.seen?.has(i)) { (d.seen ||= new Set()).add(i); continue; }
+      let to = g, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (d.act.strikers.has(d.f.body(b)) ? -99 : 1e8) : Math.hypot(h[0] - z.x, h[1] - z.y) - z.r; if (q < near) { near = q; to = n; } });
+      const z = d.at[to]; if (!z.box && near > 0) { const k = z.r * .8 / (near + z.r); h[0] = z.x + (h[0] - z.x) * k; h[1] = z.y + (h[1] - z.y) * k; }   // dropped outside the line: he takes a spot just inside it
+      if (to !== g) { if (full(to)) { note = fullNote(to); sync(); return draw(); } picks.g = picks.g.map((l, n) => n === to ? [...l.filter((x) => x !== i), i] : l.filter((x) => x !== i)); d.f.job(i, d.at[to].job || ""); } d.grp.set(i, to); d.set.set(i, d.at[to].box ? "box" : [...h]);
+    }
+  }
+  // the stations on the grass: a copy of the page's own field picture with them drawn on it, so your men run over the lines. There all the time, also when nobody is out
+  let art = null;
+  function grass(g) {
+    const on = !!g && isST() && wanted() && has(); if (art && (!on || g !== art.g)) { if (art.g.painting === art.paint) art.g.painting = art.was; art = null; }
+    if (!on || (art && g.painting === art.paint)) return; const src = g.painting; if (!src || !g.k || !g.paintAt) return; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
+    const r = g.canvas.getBoundingClientRect(), i = g.canvas.width / r.width; if (!r.width) return; const A = g.paintAt;
+    const pt = (x, y) => { const c = g.client(x, y); return [(((c[0] - r.left) * i - g.ox) / g.k - A.x) * w / A.w, (((c[1] - r.top) * i - g.oy) / g.k - A.y) * h / A.h]; };
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
+    x.lineJoin = "round";
+    for (const [n, z] of def().at.entries()) {
+      const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : z.sq ? [[z.x - z.r, z.y - z.r], [z.x + z.r, z.y - z.r], [z.x + z.r, z.y + z.r], [z.x - z.r, z.y + z.r]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
+      x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
+      x.fillStyle = "rgba(255,255,255,.07)"; x.fill(); x.strokeStyle = COL[n]; x.lineWidth = 2.5 * s; x.setLineDash([9 * s, 6 * s]); x.stroke(); x.setLineDash([]);
+      const q = z.box ? pt(-41, 18) : pt(z.x, z.y + z.r - 2);
+      x.font = `700 ${14 * s}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
+    }
+    art = { g, was: src, paint: c }; g.painting = c;
+  }
+
+  // ---- the row above the trainer
+  const CSS = `#sbx-socdr{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;font:700 14px/1.2 Barlow,system-ui,sans-serif}
+#sbx-socdr .w{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#sbx-socdr .l{min-width:44px}
+#sbx-socdr button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 11px;border-radius:8px;border:1px solid #2a3c66;background:#13254a;color:#f4ebd9;font:700 14px/1 Barlow,system-ui,sans-serif;cursor:pointer}
+#sbx-socdr button:hover{background:#2a3c66}
+#sbx-socdr button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+#sbx-socdr .w button[aria-pressed="true"]{background:#f5b301;color:#111;border-color:#f5b301}
+#sbx-socdr .r{display:inline-flex;gap:6px;margin-left:10px}
+#sbx-socdr .o{margin-left:auto}html.sbx-sst #sbx-socdr .o{display:none}
+#sbx-socdr .r[hidden]{display:none}
+#sbx-socdr .r button{background:#15803d;border-color:#15803d;color:#fff}
+#sbx-socdr .n{font-weight:600;font-size:13px}
+@media (pointer:coarse){#sbx-socdr button{height:40px}}`;
+  const tip = () => boots && !has() ? "Boots Off: no Running or Reaction, so your TP goes into the ball skills." : def().tip;
+  function draw() {
+    const yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, old = $("sbx-socdr");
+    if (!yard || !wanted() || !isST()) { old?.remove(); return; }
+    let el = old;
+    if (!el) {
+      if (!$("sbx-socdr-css")) { const s = document.createElement("style"); s.id = "sbx-socdr-css"; s.textContent = CSS; document.head.append(s); }
+      el = document.createElement("div"); el.id = "sbx-socdr";
+      const r = document.createElement("div"), l = document.createElement("span"); r.className = "w"; r.setAttribute("role", "group"); r.setAttribute("aria-label", "Stations"); l.className = "l"; l.textContent = "Practice"; r.append(l); el.append(r);
+      const btn = (to, text, tip, go) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.title = tip; b.onclick = go; to.append(b); return b; };
+      for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => choose(id)).dataset.id = id;
+      btn(r, "⚡ Pick for me", "Fills every station", fill).dataset.go = "fill";
+      const t = document.createElement("span"); t.className = "r"; r.append(t); btn(t, "🔄 Rotate", "Everyone moves on to the next spot", rotate).dataset.go = "rotate";
+      const o = btn(r, "👟 Boots Off", "A setting: Running and Reaction earn nothing and cost no TP", () => setBoots(!boots)); o.dataset.go = "boots"; o.className = "o";
+      const n = document.createElement("div"); n.className = "n"; n.setAttribute("role", "status"); el.append(n);
+    }
+    const nx = el.nextElementSibling; if (nx !== yard && !(nx?.id === "sbx-socspd" && nx.nextElementSibling === yard)) (yard.previousElementSibling?.id === "sbx-socspd" ? yard.previousElementSibling : yard).before(el);   // never moved without need: that would undo a swipe along the row
+    const put = (b, v) => { v = String(v); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); };
+    for (const b of el.querySelectorAll("[data-id]")) put(b, b.dataset.id === drill); put(el.querySelector(".o"), boots);
+    const rr = el.querySelector(".r"); if (rr.hidden === turns()) rr.hidden = !turns();
+    el.classList.toggle("says", !!note); const txt = note || tip();
+    if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
+  }
+  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; if (t.field?.team && t.club?.men) settle(t); } if (!busy) follow(); try { grass(t?.ground); } catch (_) {} draw(); };
+  // the stations you can fill, for the trainer's layout (soccer-st.js)
+  const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
+    if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
+  window.__sbxSocDrills = { choose, rotate, place, pick, fill, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get aim() { return aim; }, set aim(v) { if (slots().some((z) => z.v === v)) { aim = v; note = ""; } }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
+    get boots() { return boots; }, set boots(v) { setBoots(v); },
+    guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP. Press it again to train them."] }; } };
+  tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
+})();
+
+// ⚽ ST++ for soccer (Benton, Jan 1 2027: "Let's work on the next steps to bringing the full looks match from baseball St++. And this things Basically unusable
+// on mobile"). Soccer's Standard Trainer laid out like baseball's ST++. On a computer: your club on the left, drills, buttons and the whole field in the
+// middle, one Trainer's Assistant panel on the right (Benton, Jan 1: "Need to scroll down to see field, kinda chaotic still"). On a phone it all fits one screen.
+//  - Everyone rests when the trainer opens (Benton, Jan 1: "Need to default men to rest all on open"); a switch in the settings turns that off.
+//  - It only lays out and presses SmallBall's own things: the field, its buttons and its station buttons stay the page's own, hidden where this shows the same.
+//  - Matches and every other page are left alone. Off switch: sbx-features.socst = false.
+//  - DT++ (Benton, Jan 1: "Try to train a team and pick up any bugs we could smooth out and the. Work on DT++"): the same layout for the Deluxe Trainer, with its own
+//    eleven stations. Fixes what was wrong there: Close covered RestAll and Positions on phones and iPads, the page slid sideways, and the field and the men never
+//    fit one screen. ClipBoard, AutoTrain and the rest are still SmallBall's own buttons. Off switch: sbx-features.socdt = false.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSt) return;
+  const $ = (id) => document.getElementById(id), R = document.documentElement;
+  const SK = [["runPower", "RUN", "Running"], ["kickPower", "KIK", "Kicking"], ["aim", "AIM", "Aiming"], ["dribble", "DRB", "Dribbling"], ["drive", "DRV", "Driving"], ["intercept", "INT", "Intercepting"], ["reaction", "REA", "Reaction"], ["jumpSkill", "JMP", "Jumping"], ["catchSkill", "CAT", "Catching"]];
+  const TIER = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), last = (n) => n.trim().split(/\s+/).pop();
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socst !== false; } catch (_) { return true; } };
+  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
+  const isST = () => { const t = $("training"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !t.classList.contains("dtx"); };
+  const isDT = () => { const t = $("training"); try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false) return false; } catch (_) {} return !!t && !t.hidden && t.classList.contains("dtx"); };
+  const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
+  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
+  let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, open = false, head = false, full = false, busy = false, ses = null;
+
+  // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
+  const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
+  const DX = { picking: true, aim: "shot", note: "", last: false, id: "dt",
+    slots: () => { const t = T(), at = t.club.men.map((_, i) => t.field.station(i)); return DS.map(([v, icon, name, reps, max, c]) => ({ v, icon, name, reps, max, col: c, men: at.flatMap((s, i) => s === v ? [i] : []) })); },
+    spot: (i) => { const s = T().field.station(i); return s === "rest" ? "" : s; },
+    place(i, v) { const t = T(), m = t.club.men[i], z = DX.slots().find((x) => x.v === v); DX.note = ""; if (!m) return false;
+      if (z && !z.men.includes(i)) { if (m.tp < 1) { DX.note = last(m.name) + " has no TP left. Let him rest."; return false; } if (z.men.length >= z.max) { DX.note = `${z.name} is full (${z.max === 1 ? "one man" : z.max + " men"}). Take someone out first.`; return false; } }
+      const s = document.querySelector(`#dtsquad [data-send="${i}"]`); if (v !== "rest" && s) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } else { const b = document.querySelector(`#dtsquad [data-rest="${i}"]`); b && v === "rest" ? b.click() : t.field.go(i, v); }
+      later(); return true; },
+    pick(i) { if (DX.spot(i) === DX.aim) return DX.place(i, "rest"); return DX.place(i, DX.aim); },
+    fill() { DX.note = ""; press("dtpos"); later(); }, clear() { DX.note = ""; press("dtrest"); later(); }, again() {},
+    guide: () => ({ name: "Stations", tip: "Every station trains its own skills.", use: ["Pick a station, then the men you want there. Press a man again to rest him.", "Positions sends everyone to a station at once.", "ClipBoard plans each man's day, ten balls to a man. AutoTrain then moves the men for you."] }) };
+
+  // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
+  const key = (c) => c.name + "|" + c.men.map((m) => m.name).join();
+  function session(c) {
+    const k = key(c); if (ses?.k !== k) ses = { k, at: Date.now(), spent: 0, log: [], men: c.men.map((m) => ({ s: { ...m.skill }, tp: m.tp, f: Object.fromEntries(SK.map(([x]) => [x, Math.floor(m.skill[x])])) })) };
+    c.men.forEach((m, i) => { const o = ses.men[i]; if (m.tp < o.tp) ses.spent += o.tp - m.tp; o.tp = m.tp;
+      for (const [x, , nm] of SK) { const f = Math.floor(m.skill[x]); if (f > o.f[x]) ses.log.unshift([m.name, nm, f]); o.f[x] = f; } });
+    ses.log.length = Math.min(ses.log.length, 12);
+  }
+  const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
+  // where a man is, in words: his group when a drill is on
+  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : isDT() ? "Waiting for a station" : "Open play"; };
+  // the places you can send him
+  const spots = () => [...(A() ? A().slots().map((z) => [z.v, z.icon, z.name]) : [["goal", "🧤", "Goal"], ["play", "⚽", "Open play"]]), ["rest", "😴", "Rest"]];
+  function send(to) {
+    const t = T(), i = t.ground.selected; if (!(i >= 0)) return;
+    if (A()) A().place(i, to); else document.querySelector(`#stations [data-s="${to}"]`)?.click(); later();
+  }
+  const later = () => setTimeout(draw, 250);
+
+  // how big the men are drawn. SmallBall keeps them the same size on every screen, so on a phone's small field they look huge. Large = SmallBall's own
+  const SZ = [["S", "Small", 1.05], ["M", "Medium", 1.5], ["L", "Large", 2]];
+  const size = () => { let v = ""; try { v = localStorage.getItem("sbx-socsz") || ""; } catch (_) {} return SZ.find((z) => z[0] === v) || SZ[innerWidth < 600 || innerHeight < 500 ? 0 : 2]; };
+  function men(g, k) {
+    try { if (k === 2) { if (g._sz) { g._sz = 0; g.native = true; g.men = 1; } return; }
+      const w = g.canvas.getBoundingClientRect().width; if (!w) return; g._sz = k; g.native = false; g.men = k * Math.max(1, Math.round(g.canvas.width / w)) / g.base(); } catch (_) {}
+  }
+
+  // 🥧 baseball's TP pies and gold selector (Benton, Jan 1: "bringing same rotating tp pies and selector icons over from baseball"). SmallBall's own field only turns a
+  // pie under the man you picked; here every man has one, and the picked man also gets the gold ring and the bobbing arrow. Drawn on the grass, straight after
+  // SmallBall's field picture and before any man, so nothing ever covers a player. Numbers are the same TP SmallBall uses. Off: sbx-socpies = "0".
+  const piesOn = () => { try { return localStorage.getItem("sbx-socpies") !== "0"; } catch (_) { return true; } };
+  let pieOn = piesOn();
+  function pies(g, f, e, tp, subs) {
+    const c = g.g, W = g.canvas.width, b = g.canvas.getBoundingClientRect(); if (!b.width) return;
+    const d = W / b.width, I = g.menNow || g.men || 1, rr = Math.max(11 * I, 13 * Math.max(1, Math.round(d)) / g.k), turn = (e / 2400 % 1) * Math.PI * 2 - Math.PI / 2, ph = (Math.sin(e / 180) + 1) / 2, n = window.trainer?.club?.men?.length || 15;
+    const arc = (R0, fill, line, w) => { c.beginPath(); c.arc(0, 0, R0, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = w; c.stroke(); } };
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => (f.who(a) === g.selected) - (f.who(b) === g.selected));   // the picked man's ring goes on top of the others' pies
+    for (const i of order) {
+      const at = g.at(f, i); if (!at) continue; const q = g.client(at[0], at[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k;
+      const man = f.who(i), p = Math.max(0, Math.min(1, (+tp(man) || 0) / 100)), sel = man === g.selected; if (!isFinite(x) || !isFinite(y)) continue;
+      c.save(); c.translate(x, y - .5); c.scale(1, .5); c.globalAlpha = .92; arc(rr * 1.1, "rgba(0,0,0,.45)");
+      if (p >= .01) { c.fillStyle = p > .3 ? "#3fbf5a" : "#e7b43a"; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rr, turn, turn + Math.PI * 2 * p); c.closePath(); c.fill(); } else arc(rr * .93, "", "#ff8a2a", rr * .14);
+      if (!sel && subs?.has?.(man)) arc(rr * 1.1, "", "rgba(120,180,255,.95)", rr * .13);   // SmallBall's blue mark for the four on the bench, as a rim round the pie
+      if (sel) { const R1 = rr * (1.28 + .14 * ph); c.globalAlpha = 1; c.shadowColor = "rgba(255,215,60,.95)"; c.shadowBlur = (10 + 8 * ph) * d; arc(R1, "", "#ffd23a", rr * (.25 + .1 * ph)); c.shadowBlur = 0; arc(R1, "", "#fff", rr * .085); }
+      c.restore();
+      if (sel) { const k = Math.max(I, 1.1 * d / g.k), top = y - 27 * I - 8 - (g.tag ? 30 * d / g.k : 12) - (4 + 5 * ph) * k; c.save(); c.translate(x, top); c.scale(.8 * k, .8 * k); c.fillStyle = "#ffd23a"; c.strokeStyle = "rgba(60,30,0,.85)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -9); c.lineTo(8, -9); c.lineTo(0, 2); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    }
+  }
+  const pied = new WeakSet(), NONE = new Set();
+  function pieHook(g) {
+    if (!g || pied.has(g) || typeof g.draw !== "function" || typeof g.at !== "function" || typeof g.client !== "function" || !g.g) return; pied.add(g); const dr = g.draw;
+    g.draw = function (f, e, nm, al, tp, ...a) {
+      if (!pieOn || typeof tp !== "function") return dr.call(this, f, e, nm, al, tp, ...a);
+      const c = this.g, pic = this.painting, subs = this.bench; let done = false;
+      c.drawImage = function (im, ...z) { CanvasRenderingContext2D.prototype.drawImage.call(c, im, ...z); if (!done && im === pic) { done = true; delete c.drawImage; try { pies(g, f, e, tp, subs); g.bench = NONE; } catch (_) {} } };
+      try { return dr.call(this, f, e, nm, al, tp, ...a); } finally { delete c.drawImage; this.bench = subs; }
+    };
+  }
+
+  const restOpen = () => { try { return localStorage.getItem("sbx-socrest") !== "0"; } catch (_) { return true; } };
+  // the trainer just opened: everyone to the rest area, once. Coming back from the Deluxe Trainer doesn't count as opening
+  function opening(t, on) {
+    const pg = $("training"), vis = !!pg && !pg.hidden && !!pg.getClientRects().length; if (!vis) { was = false; arm = 0; return; }
+    if (!was) { was = true; arm = on && restOpen() && !document.fullscreenElement ? Date.now() + 15000 : 0; }
+    if (!arm || !on) return; if (Date.now() > arm) { arm = 0; return; }
+    const f = t.field; if (f.ready === false || !f.openAct) return;
+    arm = 0; t.club.men.forEach((m, i) => { if (f.station(i) !== "rest") f.go(i, "rest"); }); later();
+  }
+
+  // on the Drill tab a tap on a man puts him in the station you're filling. On the other tabs it opens his card
+  const picking = () => !!A() && tab === "drill" && (phone() || !open), target = () => A().slots().find((z) => z.v === A().aim) || A().slots()[0], left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
+  const act = {
+    size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
+    tab: (v) => { tab = v; if (v === "drill") T().pick(-1); if (!phone()) open = false; }, aim: (v) => { A().aim = v; }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
+    man: (v) => { const t = T(), i = +v; if (picking()) return A().pick(i); t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
+    boots: () => { const a = window.__sbxSocDrills; if (a) a.boots = !a.boots; },
+    openf: () => { const a = window.__sbxSocDrills; if (a) { a.choose(a.id === "open" ? "stations" : "open"); open = false; } },
+    pies: () => { pieOn = !piesOn(); try { localStorage.setItem("sbx-socpies", pieOn ? "1" : "0"); } catch (_) {} },
+    full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
+    speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
+    match: () => press("tomatch")
+  };
+
+  // ---- pieces
+  const nm = (k) => SK.find((x) => x[0] === k)[2];
+  const sendBtns = (sel) => spots().map(([v, e, n]) => `<button data-do="send" data-v="${v}"${sel < 0 ? " disabled" : ""}><i>${e}</i><span>${esc(n)}</span></button>`).join("");
+  // who is going, what each station trains, and how to use the drill
+  const guide = (c, ph) => { const a = A(), g = a?.guide(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
+    const tap = ph ? "Tap" : "Click", n = a.note, z0 = target(), none = a.slots().every((z) => !z.men.length);
+    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} the men you want out there.` : "") : none ? `Everyone is resting. Pick a station, then ${tap.toLowerCase()} your men${isDT() ? "" : ", or press Pick for me"}.` : z0.men.length >= z0.max ? "" : `${ph ? "Tap" : "Click"} men ${ph ? "below" : "on the left"} for ${z0.name}${z0.max > 1 && z0.max < 15 ? ` (up to ${z0.max})` : ""}.`;
+    const zs = a.slots(), room = !isDT() && zs.some((z) => z.men.length < z.max) && c.men.some((m, i) => m.tp >= 5 && !a.spot(i)), lone = a.picking && !isDT() && zs[1].men.length && !zs[0].men.length;
+    const quick = a.picking && room ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
+    const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    const cards = a.slots().map((z) => `<div class="pl${z.v === a.aim ? " on" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === a.aim}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="who">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
+    return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : lone ? `<p class="say">🧤 Your keeper needs a shooter. Add a man to the Shooting line.</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
+  const board = (c, sel, ph) => {
+    const tabs = [["drill", A()?.picking ? "📍 Stations" : "📖 Open field"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
+    let b;
+    if (!ph && open) b = `<div class="sets">${sets()}</div>`;
+    else if (tab === "drill") b = guide(c, ph);
+    else if (tab === "man" && sel >= 0) {
+      const m = c.men[sel], tp = Math.round(m.tp);
+      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>${isDT() ? day(sel) : ""}`}`;
+    } else if (tab === "man") b = `<p class="hint">${ph ? "Tap" : "Click"} a man on the field or in the list to see his card.</p>`;
+    else {
+      const g = tab === "gain";
+      b = `<table><thead><tr><th>Man</th>${SK.map(([, sh, n]) => `<th title="${n}">${sh}</th>`).join("")}<th>${g ? "ALL" : "TP"}</th></tr></thead><tbody>${c.men.map((m, i) => `<tr data-do="man" data-v="${i}"${i === sel ? ' class="on"' : ""}><td><i>${i + 1}</i>${esc(m.name)}</td>${SK.map(([x]) => { const d = up(m, i, x); return g ? `<td class="${d > .004 ? "up" : "no"}">${d > .004 ? "+" + d.toFixed(1) : "·"}</td>` : `<td style="color:color-mix(in srgb,${col(m.skill[x])} 78%,#fff)">${Math.floor(m.skill[x])}</td>`; }).join("")}<td class="tl">${g ? "+" + gain(m, i).toFixed(1) : Math.round(m.tp)}</td></tr>`).join("")}</tbody></table>${g && !ph ? log() : ""}`;
+    }
+    return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="set" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
+  };
+  // his ten balls for the day, from SmallBall's ClipBoard
+  const day = (i) => { const d = document.querySelector(`#dtsquad tr[data-m="${i}"] .dots`), n = d ? d.querySelectorAll(".y,.g,.now").length : 0; return `<h5>📋 His day on the ClipBoard</h5><div class="dots">${d ? d.innerHTML : ""}</div><p>${n ? n + " of 10 balls dealt." : "No balls dealt yet, so AutoTrain skips him."}</p><div class="to"><button data-do="clip">📋 Open his ClipBoard</button><button data-do="mine">🤖 Back to his plan</button></div>`; };
+  const menRow = (c, sel, wide) => { const a = A(), pk = picking(), zs = a ? a.slots() : []; return c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest", z = (a?.picking || pk) && zs.find((x) => x.men.includes(i)), at = `data-do="man" data-v="${i}" aria-pressed="${pk ? !!z && z.v === a.aim : i === sel}"`, st = z ? `;--c:${z.col}` : ""; return wide
+    ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
+    : `<button class="mn${tp < 15 ? " low" : ""}${r && !z && !pk ? " r" : ""}${z ? " in" : ""}" ${at} style="${st.slice(1)}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join(""); };
+  const gains = () => ses.log.length;
+  const log = () => `<h4>📜 SKILL LOG<span>${gains()} gain${gains() === 1 ? "" : "s"}</span></h4>${ses.log.length ? ses.log.map(([n, s, v]) => `<p class="lg"><b>${esc(last(n))}</b> ${s} <em>${v}</em></p>`).join("") : "<p>Every gain lands here as it happens.</p>"}`;
+  const pressed = (id) => $(id)?.getAttribute("aria-pressed") === "true";
+  const speed = () => document.querySelector('#sbx-socspd [aria-pressed="true"]')?.textContent || "1×";
+  const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
+  const canTurn = () => !isDT() && !!A()?.turns?.();
+  const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
+    if (isDT()) { const au = pressed("dtauto"), pos = b("pos", "📋", "Positions", r ? ' class="go"' : ""), rs = b("rest", "😴", "Rest all", r ? " disabled" : ""), at = b("auto", "🤖", au ? "Auto on" : "AutoTrain", ` aria-pressed="${au}"`), cb = b("clip", "🗒", "ClipBoard"), s = b("speed", "⏩", speed() + " speed"); return ph ? pos + rs + at + cb + s + b("more", "⋯", "More", ` aria-expanded="${open}"`) : pos + rs + at + cb + s + b("fs", "⛶", "Full screen"); }
+    const a0 = window.__sbxSocDrills, bt = a0 ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP"`) : "";
+    const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
+    return ph ? turn + sp + go + bt + b("match", "🏟", "Match") + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + bt + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
+  const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
+    if (isDT()) return row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
+    const op = window.__sbxSocDrills?.id === "open";
+    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
+  // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
+  const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
+
+  // ---- put it on the page. Something you are pressing is never swapped out under your finger
+  const put = (el, h) => { if (busy || el._h === h) return; el._h = h; const sc = [...el.querySelectorAll(".bd")].map((x) => x.scrollTop); el.innerHTML = h; el.querySelectorAll(".bd").forEach((x, n) => { x.scrollTop = sc[n] || 0; }); };
+  const box = (id, tr) => { let e = $(id); if (!e) { e = document.createElement("div"); e.id = id; e.className = "sst"; tr.append(e); } return e; };
+  const IDS = ["sst-dtb", "sst-bar", "sst-top", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-set"];
+  function draw() {
+    const t = T(), dtm = isDT(), on = wanted() && (dtm || isST()) && !!t?.club?.men?.length && !!t.field; opening(t, on && !dtm); R.classList.toggle("sbx-sst", on); R.classList.toggle("sst-dt", on && dtm);
+    if (!on) { if (isST() && t?.ground) men(t.ground, 2); IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
+    if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
+    const tr = $("training"), c = t.club, ph = phone(); let sel = t.ground.selected; session(c); men(t.ground, size()[2]);
+    R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
+    if (dtm) full = false;
+    if (!ph) { const y = dtm ? "66px" : Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
+    if (sel !== lastPick) { if (sel >= 0) tab = "man"; else if (tab === "man") tab = "drill"; lastPick = sel; }
+    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
+    if (tab === "drill" && sel >= 0) { t.pick(-1); sel = lastPick = -1; }
+    put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
+    const drop = (...a) => a.forEach((i) => $(i)?.remove());
+    if (ph) {
+      drop("sst-left");
+      const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
+      put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span>${dtm ? `<button data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>` : `<button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`}`);
+      put(box("sst-send", tr), picking() ? `<p>Tap a station, then tap your men</p><div>${A().slots().map((z) => `<button class="am" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === A().aim}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("")}</div>` : `<p>${sel >= 0 ? `Send <b>${esc(c.men[sel].name)}</b> to` : esc(says()) || "Tap a man, then where to send him"}</p><div>${sendBtns(sel)}</div>`);
+      put(box("sst-men", tr), menRow(c, sel, false));
+    } else {
+      drop("sst-bar", "sst-send", "sst-men"); head = false;
+const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
+      put(box("sst-left", tr), `${picking() && A().picking ? `<h4 class="aim" style="--c:${target().col}">👉 ${esc(target().name)}<span>${left(target())}</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
+    }
+    if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b><u>${Math.min(10, Math.ceil(c.men.reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / c.men.length / 10))}★</u><small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
+    if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest?.(".sst [data-do]"); if (!b || b.disabled) { if (open && e.isTrusted && phone() && !e.target.closest?.("#sst-set")) { open = false; draw(); } return; }
+    e.stopPropagation(); busy = false; const d = b.dataset.do; act[d]?.(b.dataset.v); if (d === "press" && /^(mode|fill)$/.test(b.dataset.v)) open = false; draw(); later(); }, true);
+  addEventListener("pointerdown", (e) => { busy = !!e.target.closest?.(".sst"); }, true);
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => setTimeout(() => { busy = false; }, 350), true);
+  addEventListener("resize", () => draw()); addEventListener("keydown", (e) => { if (e.key === "Escape" && full && R.classList.contains("sbx-sst")) { full = false; draw(); } });
+
+  const CSS = `
+html.sbx-sst:not(.sst-ph){--fw:calc((100vh - var(--top,66px) - 74px)*1.3)}
+html.sbx-sst .wrap.game{max-width:1840px;padding-left:10px;padding-right:10px}
+html.sbx-sst #training{display:grid;gap:8px;align-items:start;grid-template-columns:220px minmax(0,max(420px,var(--fw))) minmax(340px,1fr);grid-template-rows:auto 1fr;grid-template-areas:"l c r" "l f r"}html.sbx-sst #sbx-socdr{display:none}
+html.sbx-sst #training>.bar,html.sbx-sst #training>.camp,html.sbx-sst #board,html.sbx-sst #sbx-socspd{display:none!important}
+/* SmallBall's own header in one slim row, so the field fits under it */
+html.sbx-sst:not(.sst-ph) #view{display:none!important}html.sbx-sst:not(.sst-ph) .wrap.game{margin-top:6px}
+html.sbx-sst:not(.sst-ph) header.top .wrap{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important;flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;max-width:1840px!important}
+html.sbx-sst:not(.sst-ph) header.top .logo img{height:40px!important;width:auto!important}html.sbx-sst:not(.sst-ph) header.top .ver{display:none}html.sbx-sst:not(.sst-ph) header.top nav.main{flex:0 1 auto!important;width:auto!important;margin:0 auto!important}html.sbx-sst:not(.sst-ph) header.top .who{flex:0 0 auto!important;width:auto!important;margin:0!important}
+html.sbx-sst.sbx-vin:not(.sst-ph) header.top{background:linear-gradient(#cc0000 0 4px,transparent 4px)!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top>.wrap{padding-top:13px!important}
+html.sbx-sst.sbx-vin:not(.sst-ph) header.top .logo,html.sbx-sst.sbx-vin:not(.sst-ph) header.top #sbx-sport{order:1!important;margin:0!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top nav#nav.main{order:2!important;flex:0 1 auto!important;flex-wrap:nowrap!important;gap:clamp(8px,1.3vw,22px)!important;margin:0 auto!important;padding:13px 16px!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top nav#nav.main::before{left:0!important;right:0!important;bottom:0!important;background:linear-gradient(#62975d,#548c56)!important;border-radius:8px}html.sbx-sst.sbx-vin:not(.sst-ph) header.top #who{margin:0!important}
+html.sbx-sst .yardrow{grid-area:f;display:block!important;margin:0!important;max-width:none!important;min-width:0}
+html.sbx-sst .yard.st{border-radius:10px!important;padding:0!important}html.sbx-sst .yard.st #ground{margin:0!important}
+html.sbx-sst .tray{margin-top:8px}html.sbx-sst .tray:has(.trempty){display:none}
+.sst,.sst *{box-sizing:border-box}
+.sst{background:#0b1220;color:#ede6d3;border-radius:12px;padding:10px;font:600 13px/1.3 Inter,system-ui,sans-serif;min-width:0}
+.sst button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sst button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}.sst button[disabled]{opacity:.45;cursor:default}
+.sst i,.sst u,.sst s,.sst em{font-style:normal;text-decoration:none}
+.sst h4,.sst h5{margin:0 0 7px;font:800 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.05em;color:#ffe08a;display:flex;align-items:center;background:none;clip-path:none;padding:0;text-transform:none}
+.sst h4:before,.sst h4:after,.sst h5:before,.sst h5:after{content:none}
+.sst h4 span{margin-left:auto;letter-spacing:0;font-weight:600;color:#a89f88}.sst h5{margin:12px 0 5px;font-size:12px;color:#9fb0c8}
+.sst p{margin:0 0 8px;color:#b9c3d6}.sst p b{color:#ffe08a}
+#sst-top{grid-area:r;padding:10px;background:#0b1220;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;display:flex;flex-direction:column}
+#sst-top .tabs{display:flex;gap:5px;margin:0 0 5px;padding:0;border:0;flex:none}#sst-top .tabs button{padding:5px 9px;border-radius:99px;background:#1a2337;color:#cbd5e1;font-weight:700;font-size:12px;white-space:nowrap}#sst-top .tabs button[aria-pressed="true"]{background:#2563eb;color:#fff}
+#sst-top .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9962b transparent;overscroll-behavior:contain}
+#sst-top table{width:100%;border-collapse:collapse;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#sst-top th{position:sticky;top:0;background:#0b1220;color:#9fb0c8;font-size:10px;padding:1px 2px 3px;text-align:right;border:0}#sst-top td{padding:1.5px 2px;text-align:right;border:0}#sst-top th:first-child,#sst-top td:first-child{text-align:left;white-space:nowrap;color:#fff}
+#sst-top td i{display:inline-block;width:16px;color:#7f8fb0;font-size:10px}#sst-top tr{cursor:pointer}#sst-top tbody tr:hover{background:#17213a}#sst-top tr.on{background:#3a3010!important}#sst-top .tl{color:#9bd0ff}#sst-top .up{color:#7dff6a}#sst-top .no{color:#3d4a66}
+#training .sst .hint{padding:24px 8px;text-align:center}
+#training .sst .mc{display:flex;gap:12px;align-items:center;height:100%}#training .sst .ml{flex:1;min-width:0}#training .sst .mh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#training .sst .mh b{font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#training .sst .mh span{color:#9fb0c8;white-space:nowrap}
+#training .sst .mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#training .sst .mg div{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0b1222),#0b1222);border:1.5px solid color-mix(in srgb,var(--c) 70%,#0b1222);border-top:4px solid var(--c);border-radius:8px;padding:4px 1px 5px;text-align:center;min-width:0}
+#training .sst .mg u{display:block;font-size:10.5px;letter-spacing:-.03em;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}#training .sst .mg u i+i{display:none}#training .sst .mg b{font:800 20px/1.1 Inter,system-ui,sans-serif;color:color-mix(in srgb,var(--c) 80%,#fff)}#training .sst .mg s{font-size:12px;color:#7dff6a;margin-left:2px}
+#training .sst .ring{flex:none;width:104px;height:104px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#22304d 0);display:grid;place-items:center}#training .sst .ring div{width:84%;height:84%;border-radius:50%;background:#0b1222;display:flex;flex-direction:column;align-items:center;justify-content:center}#training .sst .ring b{font-size:34px;line-height:1;color:#fff}#training .sst .ring small{font-size:10px;color:#a7f3c0;letter-spacing:.05em}
+#sst-ctl{grid-area:c;display:flex;gap:6px;padding:6px 8px}html:not(.sst-ph) #sst-ctl button{min-height:36px;flex-direction:row;gap:5px;white-space:nowrap;font-size:12.5px}html:not(.sst-ph) #sst-ctl i{font-size:17px}#sst-ctl button{flex:1 1 0;min-width:0;min-height:54px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;text-align:center}#sst-ctl button:hover{background:#2d3f68}#sst-ctl i{font-size:20px;line-height:1}#sst-ctl .go{background:#16a34a;border-color:#16a34a;color:#fff}
+#sst-left{grid-area:l;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3654 transparent}#sst-left h4{font-size:12px}
+html:not(.sst-ph) #training .sst .mc{height:auto;margin-bottom:12px}html:not(.sst-ph) #training .sst .mg{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.sst .tah{white-space:nowrap;flex-wrap:wrap;gap:6px;letter-spacing:0}.sst .gd h5{margin:2px 0 4px;font-size:19px;color:#fff;letter-spacing:0}.sst .gd p{font-size:14px;line-height:1.4}.sst .gd .say{padding:9px 11px;border-radius:9px;background:#14331f;border:1px solid #22a04a;color:#eafff0}
+.sst .gd h6{margin:12px 0 5px;font:800 12px/1.2 Inter,system-ui,sans-serif;color:#ffe08a;background:none;padding:0;text-transform:none;letter-spacing:.03em}.sst .gd ol{margin:0;padding:0 0 0 22px;list-style:decimal;color:#e6ebf5;font-size:14px;line-height:1.4}.sst .gd li{margin:0 0 5px}
+.sst .pl{padding:8px 9px;margin-bottom:6px;border-radius:10px;background:#141d31;border:2px solid #22304d;border-left:6px solid var(--c)}.sst .pl.on{border-color:var(--c);background:#1c2740}
+#training .sst .ph,#training .sst .ph:hover{background:none;color:#fff}#training .sst .ph{display:flex;align-items:center;width:100%;margin-bottom:5px}.sst .ph b{color:#fff;font-size:15px}.sst .ph strong{margin-left:auto;font-size:15px;color:var(--c)}.sst .rp{display:flex;flex-wrap:wrap;gap:4px}.sst .pl em{padding:2px 7px;border-radius:99px;background:#1d3a6b;color:#d6e6ff;font-size:12px}.sst .pl small{color:#9fb0c8}
+.sst .who{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#training .sst .who button{padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#0b1220);color:#fff;font-weight:700}#training .sst .who button:hover{background:#8a1f1f}
+.sst .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#training .sst .qk button{padding:8px 12px;border-radius:9px;background:#0f9488;color:#fff;font-weight:800;font-size:13px}#training .sst .qk button:hover{background:#12aa9c}
+#training .sst .aim{margin:-4px -4px 6px;padding:6px 8px;border-radius:8px;background:var(--c);color:#111}#training .sst .aim span{color:#111;font-weight:800}
+#training .sst .rw em{margin-left:auto;padding:1px 6px;border-radius:5px;background:var(--c);color:#111;font-size:11px;font-weight:800;white-space:nowrap}#training .sst .rw em+span{margin-left:0}#training .sst .rw.in{box-shadow:inset 4px 0 0 var(--c)}#training #sst-men .mn:not([aria-pressed="true"]):hover{background:none;color:inherit}#sst-men .in .pie{box-shadow:0 0 0 3px var(--c)}
+#training .sst .to{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:8px}#training .sst .to button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:4px 8px;border-radius:10px;background:#14331f;border:1px solid #22a04a;color:#fff;font-weight:800;text-align:center}#training .sst .to button:hover{background:#16a34a}
+#training .sst .rw{display:flex;align-items:center;width:100%;height:clamp(23px,calc((100vh - var(--top,66px) - 56px)/15 - 4px),38px);padding:0 9px;margin-bottom:4px;border-radius:6px;background:linear-gradient(#3fbf5a,#3fbf5a) 0 100%/var(--p) 3px no-repeat #1a2337;font-size:13.5px}#training .sst .rw:hover{background-color:#24304c}#training .sst .rw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#training .sst .rw span{margin-left:auto;padding-left:6px;font-weight:800}#training .sst .rw.low{background:linear-gradient(#e04646,#e04646) 0 100%/var(--p) 3px no-repeat #1a2337}#training .sst .rw[aria-pressed="true"]{outline:2px solid #ffd34d}
+#training .sst .lg{margin:0 0 3px}#training .sst .lg em{color:#7dff6a;font-weight:800}
+#training .sst .set{margin-left:auto;padding:7px 11px;border-radius:9px;background:#ffdd75;color:#1b2340;font-weight:800;font-size:13px;letter-spacing:0;white-space:nowrap}
+#training .sst .sets{display:grid;gap:5px;margin-bottom:12px}#training .sst .sets button{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#1a2337;border:1px solid #2a3654}#training .sst .sets i{font-size:18px;width:22px;text-align:center}#training .sst .sets b{display:block;font-size:14px;color:#fff}#training .sst .sets small{color:#9fb0c8;font-size:12px}#training .sst .sets [aria-pressed="true"]{background:#14532d;border-color:#22a04a}
+html.sst-full{overflow:hidden}html.sst-full #training{position:fixed;inset:0;z-index:1000;overflow:auto;margin:0!important;padding:8px;background:#060a14;max-width:none!important}
+
+
+html.sst-ph .wrap.game{padding:0;margin:0}html.sst-ph,html.sst-ph body{background:#060a14}html.sst-ph.sst-head header.top,html.sst-ph.sst-head #view{background:#fff;color:#131f3a}
+html.sst-ph:not(.sst-head) header.top,html.sst-ph:not(.sst-head) #view{display:none!important}
+html.sst-ph footer{display:none}
+html.sst-ph #training{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:0 0 env(safe-area-inset-bottom);background:#060a14}
+html.sst-ph .sst{border-radius:0}
+#sst-bar{order:1;display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:44px}#sst-bar b{font:400 19px/1 Anton,Impact,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-bar span{color:#a7f3c0;font-size:12px;white-space:nowrap}#sst-bar button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;background:#233150;font-weight:800;display:flex;align-items:center;white-space:nowrap}
+html.sst-ph #sst-top{order:2;min-height:0;background:#05070d;height:clamp(148px,calc(100dvh - 556px),340px);border:0;border-top:1px solid #22304d;padding:6px 8px}
+html.sst-ph #sst-top .tabs button{padding:7px 11px}html.sst-ph #sst-top td{padding:4px 1px}html.sst-ph #sst-top th{background:#05070d}html.sst-ph .sst .gd h5{font-size:15px}html.sst-ph .sst .gd ol,html.sst-ph .sst .gd p{font-size:13px;margin-bottom:4px}html.sst-ph .sst .gd h6{margin:7px 0 3px}html.sst-ph .sst .gd .say{padding:6px 9px}
+html.sst-ph .yardrow{order:3}html.sst-ph .yard.st{border-radius:0!important}html.sst-ph .yard.st #ground{aspect-ratio:680/501!important}html.sst-ph .tray{margin:0;border-radius:0;order:9}
+html.sst-ph #sst-ctl{order:4;gap:6px;padding:6px 8px}html.sst-ph #sst-ctl button{min-height:48px;font-size:11px}html.sst-ph #sst-ctl i{font-size:18px}
+#sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}#sst-send .am i{font-size:14px;white-space:nowrap}#training #sst-send button.am{background:#1a2337;border:1.5px solid #2a3654;border-top:4px solid var(--c)}#training #sst-send button.am[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#111}
+#sst-men{order:7;display:flex;gap:4px;overflow-x:auto;padding:6px 8px 10px;scrollbar-width:none;border-top:1px solid #1f2a44}#sst-men .mn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:11px}#sst-men b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-men .r{opacity:.6}#sst-men [aria-pressed="true"]{background:#3a3010;outline:2px solid #ffd34d}
+#sst-men .pie{width:36px;height:36px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#2a3654 0);display:grid;place-items:center}#sst-men .low .pie{background:conic-gradient(#e04646 calc(var(--p)*1%),#2a3654 0)}#sst-men .pie i{width:26px;height:26px;border-radius:50%;background:#0b1220;display:grid;place-items:center;font-size:12px;font-weight:800}
+#sst-set{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;border-radius:16px 16px 0 0!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;border-top:2px solid #ffdd75}#sst-set h4 button{margin-left:auto;width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:#233150}#sst-set .sets{margin:0}#sst-set .sets button{min-height:48px}
+html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bottom:5px}html.sst-ph #training .sst .mh b{font-size:16px}html.sst-ph #training .sst .mg{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}html.sst-ph #training .sst .mg u{font-size:9px}html.sst-ph #training .sst .mg u i{display:none}html.sst-ph #training .sst .mg u i+i{display:inline}html.sst-ph #training .sst .mg b{font-size:16px}html.sst-ph #training .sst .mg s{display:block;font-size:10px;margin:0;line-height:1}html.sst-ph #training .sst .ring{width:66px;height:66px}html.sst-ph #training .sst .ring b{font-size:21px}html.sst-ph #training .sst .ring small{font-size:7px}html.sst-ph #training .sst .hint{padding:14px 8px}
+@media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
+@media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 501px),240px);padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
+@media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
+html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
+html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
+html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
+html.sst-dt .yard{aspect-ratio:1.62!important;display:block!important;border-radius:10px!important;background:#2c7a22!important}html.sst-dt #ground{aspect-ratio:auto!important;height:100%!important}
+#sst-dtb{grid-area:b;display:flex;align-items:center;gap:16px;height:50px;padding:0 10px 0 14px;background:linear-gradient(#20449a,#123277);border:1px solid #6f8fe0}#training #sst-dtb .br{font:italic 400 27px/1 Impact,Anton,sans-serif;padding:5px 12px;background:#000;border:2px solid #9aa9c9;border-radius:6px;white-space:nowrap}#sst-dtb .br i{color:#ff4a50}#sst-dtb .br em{color:#6b9bff}#sst-dtb .cl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}#sst-dtb .cl b{font:400 21px/1 Anton,Impact,sans-serif;color:#fff}#sst-dtb u{color:#ffd23a;font-weight:800}#sst-dtb small{color:#cfe0ff}#training #sst-dtb p{flex:1;min-width:0;margin:0;color:#ffe08a;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-dtb button{min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:9px;background:#0d2256;border:1px solid #6f8fe0;color:#fff;font-weight:800;white-space:nowrap}#sst-dtb .x{background:#c3202a;border-color:#ff8a8f}
+#sst-ctl button[aria-pressed="true"],#sst-ctl button[aria-pressed="true"]:hover{background:#ffd34d;border-color:#ffd34d;color:#111}html:not(.sst-ph) .sst .gd{display:grid;grid-template-columns:1fr 1fr;gap:6px}html:not(.sst-ph) .sst .gd>*{grid-column:1/-1;margin:0}html:not(.sst-ph) .sst .gd>.pl{grid-column:auto;padding:5px 7px}.sst .gd>h5,.sst .gd>h5+p{display:none}.sst .pl em{font-size:11px;padding:1px 6px}.sst .ph b{font-size:13.5px}
+.sst .dots{display:flex;gap:5px;margin:0 0 6px}.sst .dots i{width:15px;height:15px;border-radius:50%;background:#2a3654}.sst .dots i.y{background:#ffd23a}.sst .dots i.g{background:#3cc86a}.sst .dots i.now{background:#fff;box-shadow:0 0 0 2px #ffd23a}
+html.sst-dt.sst-ph #training.dtx{padding:0;background:#060a14}html.sst-dt.sst-ph .yard{border-radius:0!important}html.sst-dt.sst-ph #sst-send div{grid-auto-columns:minmax(78px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+html:not(.sst-ph) #sst-top .tabs{gap:3px}html:not(.sst-ph) #sst-top .tabs button{padding:5px 6px;font-size:11px;letter-spacing:-.01em}html:not(.sst-ph) #training .sst .mh{flex-wrap:wrap;gap:0 8px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
+@media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
+  window.__sbxSocSt = { draw, dt: DX, get arming() { return !!arm; } };
+  const look = () => { try { pieOn = piesOn(); if (wanted() && (isST() || isDT())) pieHook(T()?.ground); } catch (_) {} };
+  draw(); look(); setInterval(() => { if (!document.hidden) { look(); draw(); } }, 500);
+})();
+
+// 🧩 Soccer lineup builder (Benton, Jan 1 2027: "How does the current formation builder look? Can we improve on that? Displaying all the skills easily
+// and clearly and then rotating in players drag and drop like baseball one").
+//  - It sits on top of SmallBall's own Lineup page and works it: every swap is the same two taps you'd make there, and Save is SmallBall's own Save.
+//    Nothing is saved until you press it. If anything doesn't match up, this stays out of the way and SmallBall's page shows.
+//  - The pitch shows each man's skills as bars, and the table shows every number. Tap a skill at the top of the table to see that skill on the pitch.
+//  - Drag a man onto another man (finger: hold for a moment first), or tap the two. The Compare box says what you gain and lose before you let go.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocLineup) return;
+  window.__sbxSocLineup = 1;
+  const KEY = "sbx-soc-lineup", $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const SK = [["runPower", "Running", "Run"], ["kickPower", "Kicking", "Kick"], ["aim", "Aiming", "Aim"], ["dribble", "Dribbling", "Drib"], ["drive", "Driving", "Drive"], ["intercept", "Intercepting", "Int"], ["reaction", "Reaction", "React"], ["jumpSkill", "Jumping", "Jump"], ["catchSkill", "Catching", "Catch"]];
+  const OUT = SK.slice(0, 7), NAME = Object.fromEntries(SK.map(([k, n]) => [k, n]));
+  const TIER = ["#6b7280", "#a16207", "#94a3b8", "#84cc16", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#eab308"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
+  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+  const wanted = () => { try { return JSON.parse(get("sbx-features") || "{}")?.soclineup !== false; } catch (_) { return true; } };
+  const avg = (m) => OUT.reduce((t, [k]) => t + Number(m.skill[k]), 0) / 7, keep = (m) => (Number(m.skill.jumpSkill) + Number(m.skill.catchSkill)) / 2;
+  const last = (m) => m.name.split(" ").pop(), short = (m) => { const p = m.name.trim().split(/\s+/); return p.length > 1 ? p[0][0] + ". " + p[p.length - 1] : m.name; };
+
+  // ---- SmallBall's own page: read it and press it
+  let nat = null, men = null, ord = [], saved = null, past = [], sel = -1, over = -1, sort = "", drag = null, msg = "", bad = "", eatClick = 0;
+  const spots = () => [...nat.querySelectorAll("#pitchmap .spot, #bench .spot")].sort((a, b) => a.dataset.p - b.dataset.p);
+  const seen = (el) => [...el.childNodes].find((n) => n.nodeType === 3)?.nodeValue.trim() || "", num = (el) => Number(el.querySelector("i")?.textContent);
+  const form = () => Number(nat.querySelector('#forms [aria-pressed="true"]')?.dataset.f), shows = (i, s) => last(men[ord[i]]) === seen(s) && Math.floor(i ? avg(men[ord[i]]) : keep(men[ord[i]])) === num(s);
+  // who stands where: SmallBall's page shows a last name and one number, so match those to your men. No clean match = leave the page alone
+  function read() {
+    const list = window.trainer?.club?.men, s = spots(); if (!list || list.length !== s.length || s.length !== 15) return null;
+    men = list; if (ord.length === 15 && s.every((el, i) => shows(i, el))) return ord;
+    const left = list.map((_, i) => i), out = [];
+    for (let i = 0; i < 15; i++) { const ok = (m) => last(list[m]) === seen(s[i]) && Math.floor(i ? avg(list[m]) : keep(list[m])) === num(s[i]), m = ok(i) && left.includes(i) ? i : left.find(ok); if (m === undefined) return null; out.push(m); left.splice(left.indexOf(m), 1); }
+    return out;
+  }
+  const tapSpot = (i) => spots()[i].click();
+  function swap(i, j) { if (i === j) return; const on = spots().findIndex((s) => s.classList.contains("on")); if (on >= 0) tapSpot(on); tapSpot(i); tapSpot(j); [ord[i], ord[j]] = [ord[j], ord[i]]; if (!spots().every((s, n) => shows(n, s))) { ord = []; ord = read() || []; } }
+  const snap = () => ({ o: [...ord], f: form() }), same = (a, b) => a.f === b.f && a.o.join() === b.o.join();
+  function goTo(t) { if (form() !== t.f) nat.querySelector(`#forms [data-f="${t.f}"]`).click(); for (let i = 0; i < 15; i++) if (ord[i] !== t.o[i]) swap(i, ord.indexOf(t.o[i])); }
+  function change(fn) { const b = snap(); fn(); if (!same(b, snap())) { past.push(b); msg = bad = ""; } sel = over = -1; draw(); }
+  const move = (i, j) => change(() => swap(i, j));
+
+  // ---- the page
+  const val = (m, i) => sort && sort !== "tp" ? Number(m.skill[sort]) : sort === "tp" ? Number(m.tp) : i === 0 ? keep(m) : avg(m);
+  const role = (i) => i > 10 ? "Bench" : spots()[i].querySelector("b").textContent;
+  const bars = (m, i) => `<span class="bars" aria-hidden="true">${(i === 0 ? [SK[7], SK[8], SK[6], SK[5]] : OUT).map(([k]) => `<u class="${k === sort ? "lit" : ""}" style="--c:${col(m.skill[k])};--h:${Math.max(6, Math.min(100, m.skill[k]))}%"></u>`).join("")}</span>`;
+  const card = (i) => { const m = men[ord[i]], v = val(m, i), r = role(i); return `<button type="button" class="cd ${i > 10 ? "bn" : ""}${sel === i ? " sel" : ""}${over === i ? " over" : ""}${drag?.live && drag.i === i ? " up" : ""}" data-i="${i}" ${i < 11 ? `style="left:${spots()[i].style.left};top:${spots()[i].style.top}"` : ""} aria-pressed="${sel === i}" aria-label="${esc(m.name)}, ${r}, ${sort ? (NAME[sort] || "TP") : i ? "average" : "keeping"} ${Math.floor(v)}"><span class="hd"><b>${r}</b><i style="--c:${sort === "tp" ? "#16a34a" : col(v)}">${Math.floor(v)}</i></span><em>${esc(last(m))}</em>${bars(m, i)}</button>`; };
+  const cell = (v, k) => `<td class="${k === sort ? "lit" : ""}" style="--c:${col(v)}"><span>${Math.floor(v)}</span></td>`;
+  function table() {
+    const rows = ord.map((m, i) => i); if (sort) rows.sort((a, b) => val(men[ord[b]], b) - val(men[ord[a]], a));
+    const th = (k, full, s) => `<th scope="col" aria-sort="${sort === k ? "descending" : "none"}"><button type="button" data-sort="${k}" title="${full}" aria-label="${full}">${s}</button></th>`;
+    return `<table><thead><tr><th scope="col" class="sn"><button type="button" data-sort="" aria-label="Lineup order">Man</button></th>${SK.map(([k, n, s]) => th(k, n, s)).join("")}${th("tp", "Training points", "TP")}</tr></thead><tbody>${rows.map((i) => { const m = men[ord[i]], r = role(i); return `<tr data-i="${i}" class="${i > 10 ? "bn" : ""}${i === 11 && !sort ? " first" : ""}${sel === i ? " sel" : ""}${over === i ? " over" : ""}"><th scope="row" class="sn"><button type="button" data-i="${i}"><small class="p-${r}">${r === "Bench" ? "BN" : r}</small>${esc(short(m))}</button></th>${SK.map(([k]) => cell(m.skill[k], k)).join("")}<td class="pts${sort === "tp" ? " lit" : ""}"><span>${Math.floor(m.tp)}</span></td></tr>`; }).join("")}</tbody></table>`;
+  }
+  // what changes if these two swap: the man coming in against the man he replaces
+  function compare() {
+    if (sel < 0) return `<p>${matchMedia("(pointer:coarse)").matches ? "Hold a man and drag him onto another man, or tap the two of them." : "Drag a man onto another man, or click the two of them."} They trade places.</p>`;
+    const b = over >= 0 && over !== sel ? over : -1, A = men[ord[sel]];
+    if (b < 0) return `<p><b>${esc(A.name)}</b>, ${role(sel)}. Now pick who he trades places with.</p><div>${SK.map(([k, n]) => `<span style="border-bottom:3px solid ${col(A.skill[k])}">${n} <b>${Math.floor(A.skill[k])}</b></span>`).join("")}</div>`;
+    let x = sel, y = b; if (x < 11 && (y > 10 || y === 0) && x !== 0) [x, y] = [y, x];   // x comes into y's spot
+    const a = men[ord[x]], c = men[ord[y]], list = y === 0 ? [SK[7], SK[8], SK[6], SK[5]] : OUT;
+    return `<p><b>${esc(short(a))}</b> in for <b>${esc(short(c))}</b> at ${role(y)}</p><div>${list.map(([k, , s]) => { const d = Math.floor(a.skill[k]) - Math.floor(c.skill[k]); return `<span class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${s} <b>${d > 0 ? "+" + d : d < 0 ? "−" + -d : "same"}</b></span>`; }).join("")}</div>`;
+  }
+  const team = () => ord.slice(1, 11).reduce((t, m) => t + avg(men[m]), 0) / 10;
+  const marks = '<svg viewBox="0 0 680 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"><path d="M14 14H666V786H14ZM14 400H666M190 14V112H490V14M265 14V52H415V14M190 786V688H490V786M265 786V748H415V786"/><circle cx="340" cy="400" r="72"/></g></svg>';
+  let html = "";
+  function draw() {
+    const el = $("sbx-slu"); if (!el || !nat || ord.length !== 15) return; const dirty = !same(snap(), saved), fs = [...nat.querySelectorAll("#forms [data-f]")];
+    const h = `<div class="top"><div class="forms" role="group" aria-label="Formation">${fs.map((b) => `<button type="button" data-f="${b.dataset.f}" aria-pressed="${b.getAttribute("aria-pressed")}">${b.textContent}</button>`).join("")}</div><div class="acts"><button type="button" data-do="best">⭐ Best eleven</button><button type="button" data-do="undo" ${past.length ? "" : "disabled"}>↩ Undo</button><button type="button" data-do="reset" ${dirty ? "" : "disabled"}>Start over</button></div><div class="save${dirty ? " on" : ""}"><span class="${bad ? "bad" : ""}" role="status">${esc(bad || (dirty ? "Not saved yet." : msg || "This is your saved lineup."))}</span><button type="button" data-do="save" ${dirty ? "" : "disabled"}>Save the lineup</button></div></div>
+<div class="grid"><div class="left"><div class="pitch">${marks}${ord.slice(0, 11).map((_, i) => card(i)).join("")}</div><div class="bench"><small>Bench: TP comes back twice as fast here</small><div>${[11, 12, 13, 14].map(card).join("")}</div></div></div>
+<div class="right"><div class="cmp" aria-live="polite">${compare()}</div><div class="tbl">${table()}</div><p class="how">${sort ? `The pitch is showing <b>${sort === "tp" ? "TP" : NAME[sort]}</b>. Press Man to go back.` : "Press a skill at the top to sort by it and show it on the pitch."} Ten men out on the field average <b>${team().toFixed(1)}</b>.</p></div></div>
+<button type="button" class="own" data-do="own">Use SmallBall's own lineup page</button>`;
+    if (h === html) return; html = h; const a = document.activeElement, k = el.contains(a) && ["data-i", "data-sort", "data-f", "data-do"].map((n) => a.hasAttribute(n) && `${a.closest("tr") ? "tr " : ""}[${n}="${a.getAttribute(n)}"]`).find(Boolean), sc = el.querySelector(".tbl")?.scrollLeft || 0;
+    el.innerHTML = h; if (sc) el.querySelector(".tbl").scrollLeft = sc; if (k) el.querySelector(k.startsWith("tr") ? "tr button" + k.slice(3) : k)?.focus({ preventScroll: true });
+  }
+  // while a man is being carried the page under the finger must stay the same (a phone drops the touch if its element goes), so only the marks change
+  function mark() {
+    const el = $("sbx-slu"); if (!el) return; html = "";
+    for (const x of el.querySelectorAll(".cd, tr[data-i]")) { const i = +x.dataset.i; x.classList.toggle("sel", i === sel); x.classList.toggle("over", i === over); x.classList.toggle("up", !!drag?.live && drag.i === i && x.classList.contains("cd")); }
+    el.querySelector(".cmp").innerHTML = compare();
+  }
+  function press(what) {
+    if (what === "best") return change(() => { $("lauto").click(); ord = []; ord = read() || []; });
+    if (what === "undo") { const t = past.pop(); if (t) { goTo(t); sel = over = -1; msg = bad = ""; draw(); } return; }
+    if (what === "reset") return change(() => goTo(saved));
+    if (what === "save") { bad = ""; msg = ""; $("lmsg").textContent = ""; $("lsave").click(); return; }
+    if (what === "own") { set(KEY, "off"); tick(); }
+  }
+  // SmallBall says how the save went in its own line; say the same here
+  const heard = new MutationObserver(() => { const m = $("lmsg"); if (!m || !nat?.isConnected) return; if (m.classList.contains("ok")) { const o = ord; ord = []; ord = read() || o; saved = snap(); past = []; msg = m.textContent; bad = ""; draw(); } else if (m.classList.contains("err")) { bad = m.textContent; draw(); } });
+
+  function pick(i) { if (sel === i) sel = -1; else if (sel < 0) sel = i; else return move(sel, i); over = -1; draw(); }
+  function wire(el) {
+    const at = (t) => { const x = t?.closest?.("#sbx-slu .cd, #sbx-slu tr[data-i]"); return x ? +x.dataset.i : -1; };
+    el.addEventListener("click", (e) => {
+      if (Date.now() - eatClick < 80) return; const b = e.target.closest("button"), i = at(e.target);
+      if (i >= 0) return pick(i); if (!b) return;
+      if (b.dataset.f) change(() => nat.querySelector(`#forms [data-f="${b.dataset.f}"]`).click()); else if (b.dataset.sort !== undefined) { sort = sort === b.dataset.sort ? "" : b.dataset.sort; draw(); } else if (b.dataset.do) press(b.dataset.do);
+    });
+    el.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse" || drag || sel < 0) return; const i = at(e.target); if (i !== over) { over = i; mark(); } });
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel >= 0) { sel = over = -1; draw(); } });
+    const lift = () => { if (!drag) return; drag.live = true; sel = drag.i; over = -1; const m = men[ord[drag.i]], g = document.createElement("div"); g.id = "sbx-slu-ghost"; g.textContent = last(m); document.body.append(g); drag.g = g; drag.roll = setInterval(() => { if (!drag?.live) return; const up = 70 - drag.y, dn = drag.y - (innerHeight - 70), by = up > 0 && drag.y < drag.y0 - 20 ? -up : dn > 0 && drag.y > drag.y0 + 20 ? dn : 0; if (by) { scrollBy(0, by / 4); put(drag.x, drag.y); } }, 16); put(drag.x, drag.y); mark(); if (drag.touch) try { navigator.vibrate?.(15); } catch (_) {} };
+    const put = (x, y) => { drag.g.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; const i = at(document.elementFromPoint(x, y)), o = i === drag.i ? -1 : i; if (o !== over) { over = o; mark(); } };
+    const end = (drop) => { if (!drag) return; clearTimeout(drag.t); const d = drag; drag = null; clearInterval(d.roll); d.g?.remove(); if (!d.live) return; eatClick = Date.now(); const to = over; sel = over = -1; if (drop && to >= 0 && to !== d.i) move(d.i, to); else draw(); };
+    el.addEventListener("pointerdown", (e) => { if (e.button || drag) return; const i = at(e.target); if (i < 0) return; const touch = e.pointerType !== "mouse"; drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, y0: e.clientY, touch, live: false }; if (touch) drag.t = setTimeout(lift, 220); });
+    addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const far = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (!drag.live) { if (drag.touch) { if (far > 9) { clearTimeout(drag.t); drag = null; } return; } if (far < 6) return; drag.x = e.clientX; drag.y = e.clientY; lift(); } drag.x = e.clientX; drag.y = e.clientY; put(e.clientX, e.clientY); });
+    addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) end(true); }); addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) end(false); });
+    document.addEventListener("touchmove", (e) => { if (drag?.live) e.preventDefault(); }, { passive: false }); el.addEventListener("contextmenu", (e) => { if (drag?.touch) e.preventDefault(); });
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+  }
+
+  const root = document.documentElement; let wired = null;
+  function tick() {
+    const own = /^#\/lineup/.test(location.hash) && document.querySelector("#view .lineup"), off = get(KEY) === "off" || !wanted();
+    if (!own || !own.querySelector("#pitchmap .spot") || !$("lsave") || !$("lauto") || off) {
+      root.classList.remove("sbx-slu-on"); $("sbx-slu")?.remove(); if (drag) { drag.g?.remove(); clearTimeout(drag.t); clearInterval(drag.roll); drag = null; } nat = null; html = "";
+      if (own && off && wanted() && !$("sbx-slu-back")) { const b = document.createElement("button"); b.id = "sbx-slu-back"; b.type = "button"; b.className = "btn"; b.textContent = "🧩 Use the Club Kit lineup builder"; b.onclick = () => { set(KEY, null); tick(); }; own.before(b); } else if (!own || !off) $("sbx-slu-back")?.remove();
+      return;
+    }
+    $("sbx-slu-back")?.remove();
+    if (own !== nat || !$("sbx-slu")) {
+      if (own !== nat) { nat = own; ord = []; past = []; sel = over = -1; msg = bad = ""; html = ""; const o = read(); if (!o) { root.classList.remove("sbx-slu-on"); nat = null; return; } ord = [...o]; saved = snap(); heard.disconnect(); heard.observe($("lmsg"), { childList: true, characterData: true, subtree: true, attributes: true }); }
+      const el = document.createElement("div"); el.id = "sbx-slu"; nat.before(el); html = ""; if (wired !== el) { wire(el); wired = el; } root.classList.add("sbx-slu-on");
+    }
+    if (!drag?.live) draw();
+  }
+  const CSS = `html.sbx-slu-on #view .lineup{display:none!important}#sbx-slu{margin-top:10px;color:var(--ink);font:14px/1.3 var(--f-body,system-ui,sans-serif);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sbx-slu button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}#sbx-slu button:focus-visible{outline:3px solid #f5b301;outline-offset:1px}#sbx-slu button[disabled]{opacity:.4;cursor:default}
+#sbx-slu .top{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;margin-bottom:10px}#sbx-slu .forms,#sbx-slu .acts{display:flex;flex-wrap:wrap;gap:6px}#sbx-slu .top button{min-height:40px;padding:0 13px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;white-space:nowrap}#sbx-slu .top button:not([disabled]):hover{border-color:#446041}#sbx-slu .forms [aria-pressed="true"]{background:#446041;border-color:#446041;color:#fff}
+#sbx-slu .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:16px;align-items:start}#sbx-slu .pitch{position:relative;container-type:inline-size;aspect-ratio:68/74;background:repeating-linear-gradient(180deg,#3b8d3c 0 10%,#368437 10% 20%);border:3px solid #2c6e2d;border-radius:12px;overflow:hidden}#sbx-slu .pitch svg{position:absolute;inset:0;width:100%;height:100%}
+#sbx-slu .cd{display:flex;flex-direction:column;gap:2px;width:16.6cqw;padding:4px 6px 5px;border-radius:8px;background:#0e1b33;color:#fff;border:2px solid #ffffffd0;box-shadow:0 2px 6px #0007;touch-action:manipulation;cursor:grab}#sbx-slu .pitch .cd{position:absolute;transform:translate(-50%,-50%);z-index:1}#sbx-slu .cd .hd{display:flex;justify-content:space-between;align-items:center;gap:2px}#sbx-slu .cd b{font-size:11px;color:#ffd34d;letter-spacing:.04em}#sbx-slu .cd i{font:800 14px/1.25 var(--f-body,system-ui);padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}#sbx-slu .cd em{font:700 13px/1.2 var(--f-body,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-slu .bars{display:flex;gap:2px;height:22px;align-items:flex-end}#sbx-slu .bars u{flex:1;height:100%;border-radius:2px;background:linear-gradient(0deg,var(--c) var(--h),#ffffff22 var(--h));text-decoration:none}#sbx-slu .bars u.lit{outline:1.5px solid #ffd34d}
+#sbx-slu .cd:hover{border-color:#ffd34d}#sbx-slu .cd.sel{border-color:#ffd34d;box-shadow:0 0 0 3px #ffd34d;z-index:3}#sbx-slu .cd.over{background:#1d5c2c;border-color:#fff;box-shadow:0 0 0 3px #fff;z-index:4}#sbx-slu .cd.up{opacity:.45}
+#sbx-slu .bench{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}#sbx-slu .bench small{display:block;margin:0 2px 6px;font-size:12px}#sbx-slu .bench>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#sbx-slu .cd.bn{width:auto;background:#3b4560}
+#sbx-slu .cmp{min-height:66px;padding:8px 11px;margin-bottom:8px;border:1px solid var(--line);border-left:5px solid #446041;border-radius:8px;background:var(--panel-2)}#sbx-slu .cmp p{margin:0}#sbx-slu .cmp div{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}#sbx-slu .cmp span{padding:1px 7px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-size:12.5px}#sbx-slu .cmp .up{background:#15803d;border-color:#15803d;color:#fff}#sbx-slu .cmp .dn{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#sbx-slu .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#sbx-slu table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font-variant-numeric:tabular-nums}#sbx-slu th,#sbx-slu td{padding:0!important;border:0!important;border-bottom:1px solid var(--line)!important;text-align:center;background:none;color:inherit;height:35px;text-transform:none;letter-spacing:0}#sbx-slu .sn{width:25%;text-align:left}#sbx-slu thead th{background:#446041;color:#fff}#sbx-slu thead button{width:100%;min-height:40px;display:grid;place-items:center;font:700 12px var(--f-body,system-ui);color:#fff}#sbx-slu thead .sn button{place-items:center start;padding-left:10px}#sbx-slu thead th[aria-sort="descending"]{background:#ffd34d}#sbx-slu thead th[aria-sort="descending"] button{color:#111}
+#sbx-slu tbody tr{cursor:grab}#sbx-slu tbody .sn button{display:flex;align-items:center;gap:6px;width:100%;height:35px;padding:0 4px 0 6px;font:700 13px var(--f-body,system-ui);white-space:nowrap;overflow:hidden}#sbx-slu tbody small{flex:none;width:33px;padding:2px 0;border-radius:4px;text-align:center;font:800 10.5px var(--f-body,system-ui);color:#fff;background:#64748b}#sbx-slu .p-GK{background:#b45309}#sbx-slu .p-DEF{background:#1d4ed8}#sbx-slu .p-MID{background:#15803d}#sbx-slu .p-FWD{background:#b91c1c}
+#sbx-slu td span{display:grid;place-items:center;height:27px;margin:0 2px;border-radius:5px;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--c,transparent) 26%,var(--panel));border-bottom:3px solid var(--c,transparent)}#sbx-slu td.lit span{background:color-mix(in srgb,var(--c,#16a34a) 55%,var(--panel))}#sbx-slu .pts span{border:0;background:none;color:#15803d}#sbx-slu tr.first th,#sbx-slu tr.first td{border-top:3px solid #446041!important}#sbx-slu tbody tr:hover{background:var(--panel-2)}#sbx-slu tbody tr.sel{background:#ffe9a3;color:#111}#sbx-slu tbody tr.over{background:#bfe5c6;color:#111}
+#sbx-slu .how{margin:7px 2px 0;font-size:13px}#sbx-slu .save{display:flex;align-items:center;gap:12px}#sbx-slu .save span{font-weight:700}#sbx-slu .save .bad{color:#b91c1c}#sbx-slu .top .save button{min-height:40px;padding:0 18px;border-color:#c8102e;background:#c8102e;color:#fff;font-weight:800}#sbx-slu .own{font-size:13px;text-decoration:underline;min-height:32px;padding:6px 2px}#sbx-slu-back{margin:10px 0}
+#sbx-slu-ghost{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;padding:8px 14px;border-radius:9px;background:#ffd34d;color:#111;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px #0008}
+@media(min-width:601px){#sbx-slu .top{position:sticky;top:0;z-index:6;padding:6px 0;background:var(--bg,var(--panel))}}@media(min-width:901px){#sbx-slu .left{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:start}#sbx-slu .bench{margin:0;padding:7px 6px}#sbx-slu .bench>div{grid-template-columns:minmax(0,1fr)}#sbx-slu .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}@media(min-width:1180px){html.sbx-slu-on main#view{max-width:1400px}}@media(max-width:900px){#sbx-slu .grid{grid-template-columns:minmax(0,1fr)}#sbx-slu .pitch{max-width:640px;margin:0 auto;width:100%}}
+@media(max-width:600px){#sbx-slu .top{gap:6px}#sbx-slu .save:not(.on){width:100%;justify-content:flex-end}#sbx-slu .save.on{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:900;justify-content:space-between;padding:8px 8px 8px 14px;border-radius:12px;background:#0e1b33;color:#fff;box-shadow:0 4px 18px #0008}#sbx-slu .save.on .bad{color:#ffb4b4}#sbx-slu .top .save button{min-height:44px}#sbx-slu:has(.save.on){padding-bottom:70px}#sbx-slu .forms{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}#sbx-slu .forms button{padding:0;font-size:12.5px;letter-spacing:-.02em}#sbx-slu .acts{width:100%}#sbx-slu .acts button{flex:1;padding:0 6px}#sbx-slu .cd{padding:2px 3px 3px;border-width:1.5px;gap:1px;border-radius:6px;width:16cqw}#sbx-slu .cd b{font-size:9.5px;letter-spacing:0}#sbx-slu .cd i{font-size:12px;padding:0 3px}#sbx-slu .cd em{font-size:11.5px}#sbx-slu .bars{height:15px;gap:1px}#sbx-slu .bench{padding:6px}#sbx-slu .bench>div{gap:5px}#sbx-slu .right{margin-top:-6px}#sbx-slu .sn{width:31%}#sbx-slu tbody .sn button{padding:0 1px 0 2px;gap:3px;font-size:11.5px;letter-spacing:-.02em}#sbx-slu tbody small{width:26px;font-size:9.5px}#sbx-slu td span{margin:0 1px;font-size:12px}#sbx-slu thead button{font-size:9px;letter-spacing:-.05em}#sbx-slu thead th{letter-spacing:0!important}#sbx-slu thead .sn button{font-size:12px;padding-left:5px}#sbx-slu th,#sbx-slu td{height:38px}#sbx-slu tbody .sn button{height:38px}}`;
+  const st = document.createElement("style"); st.id = "sbx-slu-css"; st.textContent = CSS; (document.head || root).append(st);
+  addEventListener("hashchange", () => setTimeout(tick, 60)); setInterval(() => { if (!document.hidden) tick(); }, 300); tick();
+})();
+
+}
 if (!/^\/soccer(?:\/|$)/.test(location.pathname)) {
 // SmallBall Club Kit: freeze records and stats until a game's report airs (⚙ → "Freeze records and stats…").
 // Timed games: a game is simulated in a moment but airs for about 20 minutes, and SmallBall adds its result
@@ -824,7 +1851,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.463.0";   // filled in by the build
+  const KIT_VERSION = "1.466.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -943,10 +1970,6 @@ const SBX_MOBILE = true;
   document.addEventListener("visibilitychange", () => { if (!document.hidden) for (const f of VISF) { try { f(); } catch (_) {} } });
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
-  // 🗳 The new Leagues and Games pages are a trial until Slip picks (pgtPicker below): the switches show up when it opens.
-  const PGT_START = Date.parse("2026-12-23T03:00:00Z"), PGT_END = Date.parse("2027-01-01T19:00:00Z");
-  const pgtOpen = () => { try { return Date.now() >= PGT_START || localStorage.getItem("sbx-pgt-preview") === "1"; } catch (_) { return Date.now() >= PGT_START; } };   // sbx-pgt-preview = look early, for testing
-  const pgtLive = () => pgtOpen() && Date.now() < PGT_END;
   const sportOpen = () => { try { const c = JSON.parse(localStorage.getItem("sbx-sport") || "null"); return !!(c && c.on) || localStorage.getItem("sbx-sport-peek") === "1"; } catch (_) { return false; } };
   const FEATURES = [
     ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
@@ -993,7 +2016,7 @@ const SBX_MOBILE = true;
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["cstory", "📖 Our story: a club's quote under its name and a small button that opens its story. On your own club, the same button is where you write yours"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
-    ...(pgtOpen() ? [["newgm", "⚔️ New Games page (trial): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page"]] : []),
+    ["newgm", "⚔️ New Games page (Quick challenge and History): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page (off to start)"],
     // ⚾⚽ The flip button itself is sport.js, which also runs on the soccer page. The switch shows up when soccer opens.
     ...(sportOpen() ? [["sport", "⚾⚽ Baseball and soccer button by SmallBall's logo: one click flips to the same page in the other game"]] : []),
     ["games05", "🏠 New Games page layout: doors, boxes and tables like the Leagues page, in the 2005 look or Modern. ↩ Today's layout on the page turns it back too"],
@@ -1012,7 +2035,7 @@ const SBX_MOBILE = true;
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["team05", "🏠 New page layouts: your team page, Help, Shop and News in the same layout as Home Plate and Leagues, in the 2005 look or Modern. Add or move kit features with 🧩 Build my page"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
-    ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
+    ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["lnf", "🧬 Learn and forget rates: how fast each of your own men learns and forgets each skill. In the Training log, the player window and the Rookie ticket box, and when you hover a skill in the squad list and the trainers"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup, your own preset, and 📌 Use this for all my teams (above the lineup editor)"],
     ["box", "📰 Box scores after each game, with an alert when one's ready"], ["boxpop", "📰 Box score ready pop-up in the corner when one of your games has aired (😤 Grumpy Mode and its 🔕 link turn it off too; the Box score buttons stay)"], ["gtidy", "🧹 Tidy game lists: click a score for its box score, click a game (or ⋯) for its game card (watch, box score, SmallBall's report, game ID); 📺 Watch and 📰 Box shrink to icons"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Star rows: SmallBall's long ★★★★ rows (Games lists, Pro League and star lists, club pages, match-ups) shrink to one star badge in your ⭐ Star style"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Trainer’s Assistant"], ["tboard", "🧰 Trainer Board: the Trainer’s Assistant as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["stpp", "🎯 ST++ on the computer: the Standard Trainer's buttons fold into ⋯ More, one row of big icons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish), ⛔ Not training as chips, chalk lines for hits, and resting men spread out in the rest area"], ["stchalk", "🖍 Chalk lines for hits in the Standard Trainer (ST++): each hit leaves a chalk line and its distance on the grass for a minute or so. Off = no chalk lines, the rest of ST++ stays"], ["coach", "🧢 Coach in the trainers: an SBSN character beside the field who cheers your men on, with a ready-made pack of lines and any you feed in (⚙️ in the trainer → 🧢 Coach)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["dkslim", "🧹 Phones: SmallBall's panel under the Deluxe Trainer (club banner, Team TP, AutoTrain, Positions, Rest All, ClipBoard, Lineup, Sound, Names, Close) folds into one slim row of small buttons (slide it sideways if it does not all fit)"], ["awake", "☀️ Phones and iPads: keep the screen on while a trainer is open (a phone that goes to sleep stops training)"], ["phdt", "📱 Phones: the Deluxe Trainer phone layout: a top board (Skill board, Gains, Losses, Man card, each sortable), tap a station to zoom in and swipe between zones, one toolbar with a big ✅ Finish training. Off = the older phone layout"], ["phst", "📱 Phones: the Standard Trainer phone layout (ST++): a top board (Skill board until you pick a man), one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom, tap the grass to zoom, chalk lines for hits, resting men spread out. Off = SmallBall\u2019s own layout"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts) (off to start)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["ptrack", "🎯 Pitch tracker: a Pitches tab in Game Center, beside This game. Every pitch on the strike zone from behind the plate, each pitcher's whole game, the calls too close to call, and an umpire who calls every one"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
@@ -1021,7 +2044,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -2475,6 +3498,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       html.sbx-t #sbx-gsec button { min-height: 44px; padding: 11px 16px; font-size: 15px; }
       /* 🗂️ computers: the same pill tabs as the team and Season pages (Dec 18) */
       html.sbx-gsec-on.sbx-gsec-wide #sbx-gsec { top: 0; z-index: 30; padding: 8px 4px; margin: 6px 0 10px; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+      @media (min-width: 700px) { html.sbx-gsec-on #sbx-gsec { flex-wrap: wrap; } }   /* every tab in sight: nothing says the row can scroll */
       html.sbx-gsec-wide #sbx-gsec button { font-size: 14px; padding: 9px 15px; }
       html[data-sbx-gsec="big"] main [data-sbxgs]:not([data-sbxgs~="big"]), html[data-sbx-gsec="pro"] main [data-sbxgs]:not([data-sbxgs~="pro"]), html[data-sbx-gsec="ex"] main [data-sbxgs]:not([data-sbxgs~="ex"]),
       html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]), html[data-sbx-gsec="lg"] main [data-sbxgs]:not([data-sbxgs~="lg"]) { display: none !important; }
@@ -4745,12 +5769,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
     m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + it("mykit", "🧰", "My Club Kit", "Set it up your way") + rows.join("") + (rows.length ? "<hr>" : "") +
-      (pgtLive() ? it("pgt", "🗳", "New Games page", pgtDone() ? "Your vote is in" : "Try it and vote") : "") + it("look", "🎨", "Look: " + (lookGet() === "classic" ? "2005" : "Modern"), lookGet() === "classic" ? "Press for the Modern look" : "Press for the 2005 look") + it("ssty", "⭐", "Star style", sstyName(sstyGet())) + it("sflip", "⇄", sstyChips() ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("parks", "🏟", "Living parks", "A full-screen tour of the parks that move") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
+      it("look", "🎨", "Look: " + (lookGet() === "classic" ? "2005" : "Modern"), lookGet() === "classic" ? "Press for the Modern look" : "Press for the 2005 look") + it("ssty", "⭐", "Star style", sstyName(sstyGet())) + it("sflip", "⇄", sstyChips() ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("parks", "🏟", "Living parks", "A full-screen tour of the parks that move") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
     m.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]"); if (!b) return;
       const k = b.dataset.k; m.remove(); if (k === "clan") return;
       if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
-      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "parks") parkTour(); else if (k === "look") lookSet(lookGet() === "classic" ? "smallball" : "classic"); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") kitHome();
+      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "parks") parkTour(); else if (k === "look") lookSet(lookGet() === "classic" ? "smallball" : "classic"); else if (k === "ssty") sstyPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") kitHome();
     });
     document.body.appendChild(m);
     const r = kb.getBoundingClientRect();
@@ -4781,12 +5805,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         rest.map((o) => `<div class="prow${isRetired(o.id) ? " zz" : ""}"><label><input type="checkbox" value="${o.id}"> ${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv">${pmd(o.id)}</span></div>`).join("") +
         (hid.length ? `<details class="phid"${hidOpen ? " open" : ""}><summary>🙈 ${hid.length} hidden club${hid.length === 1 ? "" : "s"}</summary>` + hid.map((o) => `<div class="prow"><label>${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv"><button type="button" data-pm="show" data-id="${o.id}" title="Bring this club back to your lists">👁 Unhide</button></span></div>`).join("") + "</details>" : "");
     };
-    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button>${pgtLive() ? '<button type="button" data-t="pgt" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">🗳 New Leagues and Games pages' + (pgtDone() ? "" : ": try & vote") + "</button>" : ""}<button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style: ${esc(sstyName(sstyGet()))}</button><button type="button" data-t="sflip" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff;color:#1b1300;font-weight:800;cursor:pointer">⇄ Star chips ${sstyChips() ? "on · tap to try without" : "off · tap to try with"}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
+    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button><button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style: ${esc(sstyName(sstyGet()))}</button><button type="button" data-t="sflip" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff;color:#1b1300;font-weight:800;cursor:pointer">⇄ Star chips ${sstyChips() ? "on · tap to try without" : "off · tap to try with"}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
       `<div class="sec"><b>Club Kit ${esc(KIT_VERSION)}</b> <span class="muted">· ${esc(kitEdition())}</span><div class="sbx-tbtns"><button type="button" data-t="tour">🎓 Tour</button><button type="button" data-t="new">✨ What's new</button><button type="button" data-t="health">🩺 Health check</button><button type="button" data-t="backup">💾 Back up / restore</button></div></div>` +
       `<div class="btns"><button type="button" data-a="save">Save</button><button type="button" data-a="reset">Use default</button></div>`;
     document.body.appendChild(pop);
     pop.querySelectorAll("[data-popm]").forEach((b) => b.addEventListener("click", () => { pop.remove(); popModeSet(b.dataset.popm); }));
-    pop.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { pop.remove(); ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, all: () => openSettings(setSecHere()), tour: () => openTour(0), ssty: () => sstyPicker(), pgt: () => pgtPicker(), sflip: () => sstyFlip() })[b.dataset.t](); }));
+    pop.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { pop.remove(); ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, all: () => openSettings(setSecHere()), tour: () => openTour(0), ssty: () => sstyPicker(), sflip: () => sstyFlip() })[b.dataset.t](); }));
     const gear = bar.querySelector(".gear").getBoundingClientRect();
     pop.style.top = Math.round(gear.bottom + 6) + "px";
     pop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - 480, gear.right - 460))) + "px";
@@ -4838,7 +5862,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "wwagon", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
-    ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
+    ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["sport", "games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
@@ -5101,6 +6125,21 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.466.1", d: "Jan 1", k: "fix", items: ["📍 Soccer trainer on phones and iPads, in the Lab: four permanent stations (Shooting line with a keeper, Dribble box, Passing circle, 1-on-1) instead of the drill row."] },
+    { v: "1.466.0", d: "Jan 1", items: ["🖼️ <b>Soccer clubs get their own logos.</b> Open your soccer club’s page and press Add a logo: upload one, open the Logo Maker (it has soccer shapes now), or take a quick one. It shows on every badge in soccer, and Share puts it in front of everyone with the Club Kit. Baseball logos stay as they are, even where the club numbers match."] },
+    { v: "1.465.6", d: "Jan 1", k: "fix", items: ["👟 Soccer trainers on phones and iPads, in the Lab: Boots Off is a switch now, not a drill."] },
+    { v: "1.465.5", d: "Jan 1", k: "fix", items: ["🏆 Slow Pitch sign-up buttons follow the new line between the leagues: 7.9★ and under is the Minor League, 8★ and up is the Major League. Once a club has been above 7.9★, it stays in the Majors for good."] },
+    { v: "1.465.4", d: "Jan 1", k: "fix", items: ["🥧 Soccer trainers on phones and iPads, in the Lab: a turning TP pie under every man, and a gold ring and arrow on the man you pick."] },
+    { v: "1.465.3", d: "Jan 1", k: "fix", items: ["🧩 Soccer lineup builder on phones and iPads, in the Lab: drag men between the pitch and the bench with every skill in view."] },
+    { v: "1.465.2", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer Deluxe Trainer now fits one screen, with every station, your men and the whole field. In the Standard Trainer, two men take turns in the shooting line. Nothing changes unless you turned the Lab on."] },
+    { v: "1.465.1", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: you pick who goes to each soccer drill. Pick a station, then tap your men. Each station has a limit (3 shooters, 5 in a passing ring). Nothing changes unless you turned the Lab on."] },
+    { v: "1.465.0", d: "Jan 1", k: "big", t: "🧬 LEARN AND FORGET RATES", sw: ["lnf"], mob: ["🧬 <b>See how fast each of your men learns and forgets.</b> Every man has his own learn rate and forget rate for each skill, 20 to 79, and they stay with him. In the 📜 Training log, the Skill board now has Skills, Learn and Forget buttons, and a tap on a heading sorts. Tap any skill there or on the trainers' boards to see both rates, and where that skill ends up if you leave it alone for a week.", "🧬 <b>The same numbers in three more places:</b> Learn and Forget columns in the player window, his forget rate under what he lost in the Gains & Loss Factory, and both rates in the Rookie ticket box before you replace a man. Your own clubs only. A forget rate shows once a man has played a game. Turn it off in ⚙️ All settings → Squad & lineup."], items: ["🧬 <b>See how fast each of your men learns and forgets.</b> Every man has his own learn rate and forget rate for each skill, 20 to 79, and they stay with him. In the 📜 Training log, the Skill board now has Skills, Learn and Forget buttons, and a click on a heading sorts. Hover any skill there, in your squad list or on the trainers' boards to see both rates, and where that skill ends up if you leave it alone for a week.", "🧬 <b>The same numbers in three more places:</b> Learn and Forget columns in the player window, his forget rate under what he lost in the Gains & Loss Factory, and both rates in the Rookie ticket box before you replace a man. Your own clubs only. A forget rate shows once a man has played a game. Turn it off in ⚙️ All settings → Squad & lineup."] },
+    { v: "1.464.4", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer trainer no longer rotates men by itself. The Rotate button stays. Nothing changes unless you turned the Lab on."] },
+    { v: "1.464.3", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer drill buttons work when everyone is resting, each drill is explained, and everyone starts out resting. Nothing changes unless you turned the Lab on."] },
+    { v: "1.464.2", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: a player size button in the soccer trainer: small, medium or large. Nothing changes unless you turned the Lab on."] },
+    { v: "1.464.1", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: a new one-screen layout for the soccer trainer, being tried out. Nothing changes unless you turned the Lab on."] },
+    { v: "1.464.0", d: "Jan 1", items: ["🌟 <b>Your star league, one press from Games.</b> A new button in the row of tabs, like <b>8★ League</b>, opens every club at your star rating with your own club lit up. It follows the club you're playing as, so it's handy for picking good matches.", "🗂️ <b>Games page tabs all stay in sight</b> on computers and iPads. When they don't fit on one line, they use two."], mob: ["🌟 <b>Your star league, one press from Games.</b> A new button in the row of tabs, like <b>8★ League</b>, opens every club at your star rating with your own club lit up. It follows the club you're playing as, so it's handy for picking good matches."] },
+    { v: "1.463.1", d: "Jan 1", sw: ["newgm"], items: ["⚔️ <b>The New Games page stays as a choice.</b> The vote is over, and everyone keeps the Games page they have now. To turn the new one on or off: ⚙ → Settings → 📋 Games, Leagues &amp; Explorer → New Games page."] },
     { v: "1.463.0", d: "Jan 1", items: ["⏩ <b>Soccer trainer speed.</b> SmallBall Soccer's Standard and Deluxe Trainers have 1×, 2× and 3× buttons. Same TP and same gains for each rep, just sooner."] },
     { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
     { v: "1.461.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🎟 <b>Living Parks cards.</b> Watch a game at a park that moves for three minutes and its card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. They go in your <a href=\"https://smallball.club/cards/passport/#parks\" target=\"_blank\" rel=\"noopener\">passport</a>.", "🏟 <b>Tour the living parks</b>, full screen: 🧰 Club Kit button → Living parks. Start the wave, call a home run, and get any park for your own games."] },
@@ -6253,7 +7292,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["lnfnew", "🧬 Your new man's learn rates, after a Rookie ticket"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -6264,7 +7303,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["lnfnew", "vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -6371,7 +7410,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale");
     const ln = document.getElementById("sbx-line"); if (ln && ln.dataset.sbxPk) add(ln, ln.dataset.sbxPk);
     const m = document.getElementById("sbx-modal");
-    if (m && !m.dataset.sbxPk && ["new", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
+    if (m && !m.dataset.sbxPk && ["new", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
     if (m && m.dataset.sbxPk) add(m.querySelector(".box"), m.dataset.sbxPk);
     if (!popDeco.on) {
       popDeco.on = true;
@@ -6719,7 +7758,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|crashguard|migrate|store-ed|store-move|fresh|mykit-back|spare$|cloud$)/;   // caches and marks that belong to this browser, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|soc-shared|crashguard|migrate|store-ed|store-move|fresh|mykit-back|spare$|cloud$)/;   // caches and marks that belong to this browser, not settings
   // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
   // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
   // club by club, whichever log has the later session or snapshot is kept (tpMerge).
@@ -6731,7 +7770,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return JSON.stringify(a);
   }
   const BIG_KEYS = /^sbx-skins$/;   // stadium pictures: optional, they can be large
-  const EXT_KEYS = ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"];   // what a computer keeps in the add-on's own storage
+  const EXT_KEYS = ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos", "sbxSocLogos"];   // what a computer keeps in the add-on's own storage
   const b64e = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
   const b64d = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
   const csGet = (keys) => new Promise((res) => { try { chrome.storage.local.get(keys, (r) => res(r || {})); } catch (_) { res({}); } });
@@ -6745,9 +7784,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     let ext = null;
     if (hasChromeStorage) {
       ext = await csGet(EXT_KEYS); delete ls[LS_STORE];
-      if (!withPics) delete ext.sbxLogos;
+      if (!withPics) { delete ext.sbxLogos; delete ext.sbxSocLogos; }
     } else if (!withPics && ls[LS_STORE]) {
-      try { const o = JSON.parse(ls[LS_STORE]); delete o.sbxLogos; ls[LS_STORE] = JSON.stringify(o); } catch (_) {}
+      try { const o = JSON.parse(ls[LS_STORE]); delete o.sbxLogos; delete o.sbxSocLogos; ls[LS_STORE] = JSON.stringify(o); } catch (_) {}
     }
     return { v: 1, kit: KIT_VERSION, from: kitEdition(), at: new Date().toISOString(), th: lsRaw("sb.theme"), ls: ls, ext: ext };
   }
@@ -8489,7 +9528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         (slim ? b(n >= 10 ? "clr" : "all", "⚾" + n, n >= 10 ? "Clear " + nm : "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) : '<b class="' + (n ? "" : "z") + '">' + n + "</b>") + b(1, "+", "One ball more", n >= 10) +
         (slim ? "" : b("all", "ALL", "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) + b("clr", "✕", "Clear: take all his balls off " + nm, !n, "sbx-kclr")) + "</span>"; };
     const body = '<div class="kr kr2' + (w < 260 ? " sbx-krn" : "") + '">' + DT_BPS.map(([id, si, nm]) => { const v = dtSv(act.e && dtDecOn() ? act.e[si] : act.s[si]), g = act.g && act.g[si], c = dtKcol(v);
-      return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it" style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])) + sklkBtn(act, id, si, esc(SKL[si][2])); }).join("") + "</div>";
+      return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '"' + lnfA(act.pid, si, v, SKL[si][2] + ": send him to train it", "Click to send him to train it") + ' style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])) + sklkBtn(act, id, si, esc(SKL[si][2])); }).join("") + "</div>";
     return head + tpKeepPad(act, fm) + body + sklkPad(act) +
       '<div class="kf' + (w < 300 ? " sbx-kfn" : "") + '"><button type="button" data-dtx="beven" title="2 on each bat skill, 1 on the rest">⚖️' + (w < 300 ? "" : " Even") + '</button><button type="button" data-dtx="bclr" title="Clear his baseballs">↺' + (w < 300 ? "" : " Clear") + '</button>' +
       '<button type="button" data-dtx="auto1" class="' + (act.au ? "on" : "") + '" title="AutoTrain just him while you set up the others">' + (act.au ? "🤖 Stop him" : "🤖 Auto him") + '</button><button type="button" data-dtx="auto" class="' + (D.auto ? "on" : "") + '" title="DT\'s own AutoTrain for everyone with baseballs">' + (D.auto ? "⏹ All" : "▶ All") + "</button></div>";
@@ -8898,7 +9937,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (p === "board") {
       const avg = LABH_SK.map((_, j) => men.reduce((a, m) => a + (+m.s[j] || 0), 0) / Math.max(1, men.length)), best = LABH_SK.map((_, j) => Math.max(...men.map((m) => +m.s[j] || 0)));
       return '<div class="sbx-lh-tb">' + head() + '<div class="sbx-lh-r sbx-lh-avg"><b>📊 Team</b>' + avg.map((x) => "<span>" + labF(x) + "</span>").join("") + "</div>" +
-        bySk(men, (m) => m.s).map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return '<span style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
+        bySk(men, (m) => m.s).map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return "<span" + lnfA(m.pid, j, x) + ' style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
         '<div class="sbx-lh-mu">Underlined = club best. Dim = 5+ under the team average.</div></div>';
     }
     if (p === "gain" || p === "loss") {
@@ -10466,7 +11505,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         K.querySelector(".body").innerHTML = dtFd ? ((act || lastM ? (act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : '<div data-dtlast="' + esc(String(lastM.pid)) + '" style="opacity:.82;display:flex;flex-direction:column;gap:5px;flex:none">' + dtCardDock(lastM, D, fm, "", w) + "</div>") + (act ? '' : '<button type="button" data-dtpick="' + esc(String(lastM.pid)) + '" style="display:block;width:100%;min-height:0!important;height:auto!important;line-height:16px!important;margin:0 0 2px;padding:1px 6px!important;border:0;border-radius:6px;background:#ffffff12;color:#cfd8c8;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;text-align:left">' + (DTU.lastPid ? '🕘 Last picked · click to pick him again' : '👆 Click to pick him') + '</button>') : "")) : dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">" + ((labX.head && labX.head(act)) || "⚾" + dtBalls(act.sched) + "/10") + "</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto1\" class=\"" + (act.au ? "on" : "") + "\" title=\"AutoTrain just him (DT's AutoTrain, one man)\">" + (act.au ? "🤖 On" : "🤖 Auto") + "</button></div>" +
           '<div class="kg">' + SKL.map((x, i) => { const v = dtSv(act.e && dtDecOn() ? act.e[i] : act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
-            return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
+            return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '"' + lnfA(act.pid, i, v, x[2] + ": tap to send him to the " + stn[2], "Click to send him to the " + stn[2]) + '><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
           ((labX.row && labX.row(act)) || '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>") + (dock && vbar && fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : ""); dtLeakLine(K, act); 
         if (dock && !MOBILE) { const h0 = K.style.height; K.style.height = "auto"; const h = Math.ceil(K.getBoundingClientRect().height); K.style.height = h0; if (h > 100 && Math.abs(h - (DTU.cardH || 0)) > 2) { DTU.cardH = h; if (!kitPressed()) setTimeout(dtRails, 0); } } } }
     if (!dtSprOn && document.querySelector("#sbx-dtk canvas.kspr")) { dtSprOn = true; requestAnimationFrame(dtSprLoop); }
@@ -10693,10 +11732,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
       const th = (k, l, ttl) => '<th data-dtbs="' + k + '"' + (DTU.bs === k ? ' class="on"' : "") + (ttl ? ' title="' + esc(ttl) + '"' : "") + ">" + l + (DTU.bs === k ? (DTU.bd > 0 ? " ▲" : " ▼") : "") + "</th>";
       // 🧝 DarkElf Mode (Dec 19, DarkElf: "skills are fractional now… the fractional gains cannot be measured"): one decimal
-      const dec = dtDecOn(), cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? kitD1(v) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
+      const dec = dtDecOn(), cell = (v, g, m, i) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return "<td" + lnfA(m.pid, i, v) + ' style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? kitD1(v) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
         (function () { const A = kitTeamAvg(D.men.map((m) => m.s)); if (!A) return ""; return '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '"><th>📊 Team avg</th><td class="wh">' + D.men.length + " men</td>" + A.a.map((v, i) => '<td' + (i === A.w ? ' class="sbx-weak"' : "") + ">" + (i === A.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td>" + Math.round(D.men.reduce((s, m) => s + m.tp, 0) / D.men.length) + "</td><td></td></tr>"; })() +
-        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(dec && m.e ? m.e[i] : m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
+        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(dec && m.e ? m.e[i] : m.s[i], m.g && m.g[i], m, i)).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
         '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec && KIT_EST_ON ? ' · <span title="' + KIT_EST_NOTE + '" style="cursor:help;text-decoration:underline dotted">🔢 decimals are the kit\'s best estimate between whole points (not exact)</span>' : "") + "</div>";
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
@@ -15341,7 +16380,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
     let gsum = 0;
     const tiles = SKL.map(([k, key, nm], i) => { const v = Math.round(+selP[key] || 0), g = Math.max(0, v - Math.round(+b.s[i] || 0)); gsum += g;
-      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '" title="' + esc(nm) + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : "") + '"><div class="sbx-stm-n">' + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v" style="--d:' + String(v).length + ";--g:" + (g ? String(g).length + 1 : 0) + '"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
+      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '"' + lnfA(selP.player_id, i, v, nm + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : ""), [g ? "+" + g + " this session" : "", f.includes(k) ? "In his plan" : ""].filter(Boolean).join(" · ")) + '><div class="sbx-stm-n">' + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v" style="--d:' + String(v).length + ";--g:" + (g ? String(g).length + 1 : 0) + '"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
     const pct = Math.max(0, Math.min(100, tp));
     return '<div class="sbx-stm"><div class="sbx-stm-l"><div class="sbx-stm-h">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + '</div><div class="sbx-stm-g">' + tiles + '</div></div><div class="sbx-stm-tp" style="--p:' + pct + '" title="' + tp + ' TP left"><div><b>' + tp + '</b><small>TP left</small></div></div><div class="sbx-stm-b"><div class="sbx-stm-f">This session: ' + (gsum ? "<b>+" + gsum + " skill</b>" : "no gains yet") + " · " + (sp ? sp + " TP spent" : "no TP spent") + "</div>" + G + tail + "</div></div>";
   }
@@ -15371,7 +16410,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       const head = '<div class="sbx-stb-r sbx-stb-h"><span data-tb="stbs" data-v="">#&nbsp;Man</span>' + STB_H.map((h, j) => '<span data-tb="stbs" data-v="' + j + '" class="' + (sk === j ? "sbx-on" : "") + '" title="Sort by ' + esc(SKL[j][2]) + '">' + h + "</span>").join("") + "<span>" + (tab === "skill" ? "TP" : "TP used") + "</span></div>";
       body = head + (tab === "skill" && R.length ? stbAvg(R, team, col) : "") + R.map((r) => '<div class="sbx-stb-r' + (selP && selP.player_id === r.p.player_id ? " sbx-act" : "") + '" data-atman="' + esc(r.p.name) + '" data-atpid="' + esc(String(r.p.player_id)) + '" title="Pick ' + esc(r.p.name) + '"><span><s>' + r.n + "</s>" + esc(tidyNm(r.p.name)) + "</span>" +
         r.s.map((v, j) => { const d = r.d[j];
-          if (tab === "skill") return '<span style="color:' + col(v) + '">' + v + (d > 0 ? '<i class="sbx-stb-up sbx-stb-sup">+' + d + "</i>" : "") + "</span>";
+          if (tab === "skill") return "<span" + lnfA(r.p.player_id, j, v) + ' style="color:' + col(v) + '">' + v + (d > 0 ? '<i class="sbx-stb-up sbx-stb-sup">+' + d + "</i>" : "") + "</span>";
           if (tab === "gain") return d > 0 ? '<span class="sbx-stb-up">+' + d + "</span>" : '<span class="sbx-stb-z">·</span>';
           return d < 0 ? '<span class="sbx-stb-dn">' + d + "</span>" : '<span class="sbx-stb-z">·</span>'; }).join("") +
         '<span class="sbx-stb-tp">' + (tab === "skill" ? r.tp : r.used) + "</span></div>").join("");
@@ -15503,7 +16542,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
         const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) }, tp = Math.round(+p.tp || 0), sp = Math.max(0, Math.round(b.tp - (+p.tp || 0)));
         const g = SKL.reduce((x, [, k], i) => x + Math.max(0, Math.round(+p[k] || 0) - b.s[i]), 0), fl = AT.flash[p.player_id] && Date.now() - AT.flash[p.player_id] < 4000;
         const cells = SKL.map(([k, f, nm], i) => { const v = Math.round(+p[f] || 0), up = Math.max(0, v - b.s[i]), c = tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))));
-          return '<span class="sk' + (k === sk ? " on" : "") + '" title="' + esc(nm) + '"><small>' + k + '</small><b style="color:' + c + '">' + v + "</b>" + (up ? "<em>+" + up + "</em>" : "") + "</span>"; }).join("");
+          return '<span class="sk' + (k === sk ? " on" : "") + '"' + lnfA(p.player_id, i, v, nm) + '><small>' + k + '</small><b style="color:' + c + '">' + v + "</b>" + (up ? "<em>+" + up + "</em>" : "") + "</span>"; }).join("");
         return '<div class="mt' + (selP && selP.player_id === p.player_id ? " sel" : "") + (fl ? " fl" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '"><div class="mn"><i>' + esc(p.position || "–") + "</i><b>" + esc(p.name) + "</b>" +
           (g || sp ? '<span class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + "</s>" : "") + "</span>" : "") + '<span class="mb">' + tpBar(tp) + '<b class="sbx-stpie' + (tp <= 0 ? " sbx-empty" : tp <= 30 ? " sbx-low" : "") + '" style="--p:' + Math.min(100, Math.max(0, Math.round(tp))) + '" hidden></b>' + "<span>" + tp + " TP</span></span></div>" +
           '<div class="mk">' + cells + "</div></div>";
@@ -15549,7 +16588,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
         const AV = kitTeamAvg(order.map((p) => SKL.map(([, f]) => +p[f] || 0))), avgRow = AV ? '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '" style="font-weight:800;background:rgba(250,204,21,.1)"><td class="nm">📊 Team avg</td><td>' + order.length + " men</td>" + AV.a.map((v, i) => "<td" + (i === AV.w ? ' style="color:#f59e0b;box-shadow:inset 0 0 0 2px #f59e0b"' : "") + ">" + (i === AV.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td></td></tr>" : "";
         const rows = avgRow + order.map((p) => {
           const b = S.base[p.player_id] || { s: SKL.map(() => 0) }, mine = atSkillsFor(p), low = mine.length ? Math.min.apply(null, mine.map((x) => x.v)) : -1;
-          return "<tr data-atman=\"" + esc(p.name) + "\" data-atpid=\"" + esc(String(p.player_id)) + "\" title=\"Click to select him in the trainer\"" + (selP && selP.player_id === p.player_id ? ' class="sel"' : "") + "><td class=\"nm\">" + esc(p.name) + badges(team, p, roster) + "</td><td>" + esc(p.position || "bench") + "</td>" + SKL.map(([k, f], i) => { const v = Math.round(+p[f] || 0), g = Math.max(0, v - b.s[i]), counts = k !== "P" || p.position === "P"; return '<td class="' + (counts && v === low ? "lo" : !counts ? "na" : "") + '">' + v + (g ? ' <i>+' + g + "</i>" : "") + "</td>"; }).join("") + "<td>" + Math.round(+p.tp || 0) + "</td></tr>";
+          return "<tr data-atman=\"" + esc(p.name) + "\" data-atpid=\"" + esc(String(p.player_id)) + "\" title=\"Click to select him in the trainer\"" + (selP && selP.player_id === p.player_id ? ' class="sel"' : "") + "><td class=\"nm\">" + esc(p.name) + badges(team, p, roster) + "</td><td>" + esc(p.position || "bench") + "</td>" + SKL.map(([k, f], i) => { const v = Math.round(+p[f] || 0), g = Math.max(0, v - b.s[i]), counts = k !== "P" || p.position === "P"; return '<td class="' + (counts && v === low ? "lo" : !counts ? "na" : "") + '"' + lnfA(p.player_id, i, v) + ">" + v + (g ? ' <i>+' + g + "</i>" : "") + "</td>"; }).join("") + "<td>" + Math.round(+p.tp || 0) + "</td></tr>";
         }).join("");
         return '<div class="dk-sk"><table>' + head + rows + '</table><div class="dk-skn">Amber: his weakest skill that counts for his spot (Pitching counts only for the man on the mound). Green: gained this session.</div></div>';
       })() : '<div class="dk-grid">' + tiles + '</div>') + '<div class="feed"><div style="font-weight:800;border:0;padding-bottom:5px">Latest gains</div>' + feed + "</div></div>";
@@ -16896,68 +17935,6 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     wire();
     return ov;
   }
-  // 🗳 Leagues and Games trial (Slip, Dec 21 2026: "a new trial or voting period"): both pages start off. From Dec 22 (Slip: "Push this now", moved up from Dec 26) to noon
-  // Mountain on Jan 1 players can turn each one on, go back any time, and vote New or Old on each (bot /pagevote, one row per
-  // kit). It pops up once a day until both votes are in; 😤 Grumpy Mode and 🔕 stop it. A page can be voted on once it was opened.
-  const PGT_API = "https://smallball-bot.bamafan425.workers.dev/pagevote", PGT_KEY = "sbx-pgt";
-  // Dec 26 2026, Slip: "push the new leagues format as default taking the place of season", so only the Games page is still up for a vote
-  const PGT = [["newgm", "games", "#/games", "⚔️ Games", "the Games page", "Quick challenge comes first, and 📜 History lists every game your club has played, with your record and box scores."]];
-  function pgtGet() { try { return JSON.parse(localStorage.getItem(PGT_KEY) || "{}") || {}; } catch (_) { return {}; } }
-  function pgtPut(o) { const v = Object.assign(pgtGet(), o); if (!v.id) v.id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(PGT_KEY, JSON.stringify(v)); } catch (_) {} return v; }
-  function pgtTried(f) { if (pgtLive() && !pgtGet()["t_" + f]) pgtPut({ ["t_" + f]: 1 }); }
-  const pgtDone = () => !!pgtGet().newgm;
-  function pgtUse(f, v) {
-    const x = PGT.find((p) => p[0] === f); mysSet(f, v); document.getElementById("sbx-modal")?.remove();
-    if (location.pathname !== "/") { location.href = "/" + x[2]; return; }
-    if (location.hash !== x[2]) location.hash = x[2]; else window.scrollTo({ top: 0 });
-    gamesSections(); mountGamesDue();
-  }
-  function pgtTally(el) {
-    fetch(PGT_API).then((r) => r.json()).then((d) => {
-      if (!d || !d.t) return;
-      el.innerHTML = "<b>🗳 Votes so far</b>" + PGT.map(([, k, , nm]) => { const t = d.t[k] || {}, a = +t.new || 0, b = +t.old || 0; return '<div class="pv-t"><span>' + nm + "</span><i><u style=\"width:" + (a + b ? Math.round(a / (a + b) * 100) : 0) + '%"></u></i><em>New ' + a + " · Old " + b + "</em></div>"; }).join("");
-    }).catch(() => {});
-  }
-  function pgtPicker() {
-    pgtPut({ seen: Date.now() });
-    const left = Math.max(1, Math.ceil((PGT_END - Date.now()) / 864e5)), v0 = pgtGet(), pick = { newgm: v0.newgm || "" };
-    const css = "<style>#sbx-modal .pv{border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.05)}#sbx-modal .pv>b{display:block;font-size:17px}#sbx-modal .pv p{margin:4px 0 10px;font-size:14px}#sbx-modal .pv-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#sbx-modal .pv-r span{font-size:14px;font-weight:700}@media (max-width:480px){#sbx-modal .pv-r>span:first-child{flex-basis:100%}}#sbx-modal .pv button.b.on{background:#166534;color:#fff;outline:2px solid #4ade80}#sbx-modal textarea.pv-c{min-height:64px;font:14px/1.4 system-ui,sans-serif;margin-top:4px}#sbx-modal .pv-t{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;font-size:14px;margin-top:6px}#sbx-modal .pv-t i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}#sbx-modal .pv-t u{display:block;height:100%;background:#facc15}#sbx-modal .pv-t em{font-style:normal}</style>";
-    const ov = sbxModal("🗳 Try the new Games page", css + "<div>Try the new page with your own clubs, then vote New or Old. <b>" + left + " day" + (left === 1 ? "" : "s") + " left:</b> voting ends Jan 1 at 2 PM Eastern. You can switch back any time.</div><div data-pvb></div>" +
-      '<label style="display:block;margin-top:6px;font-size:14px">Anything you\'d change? (optional, only Slip reads it)<textarea class="pv-c" maxlength="500" data-pvc></textarea></label><div class="msg" data-pvm role="status"></div><div data-pvt></div><div class="acts"><button type="button" class="b" data-pvx>Close</button><button type="button" class="b" data-pvs>🗳 Send my votes</button></div>', true);
-    const box = ov.querySelector(".box"), Q = (q) => box.querySelector(q);
-    const paint = () => {
-      const v = pgtGet();
-      Q("[data-pvb]").innerHTML = PGT.map(([f, , , nm, was, d]) => {
-        const use = on(f), tried = !!v["t_" + f];
-        return '<div class="pv"><b>' + nm + '</b><p>The new version of ' + was + ". " + d + '</p><div class="pv-r">' + (use ? '<button type="button" class="b" data-pvu="' + f + ':1">Open it</button><button type="button" class="b" data-pvu="' + f + ':0">⇄ Back to the old page</button>' : '<button type="button" class="b' + (tried ? "" : " go") + '" data-pvu="' + f + ':1">' + (tried ? "Try it again" : "Try it") + "</button>") + "</div>" +
-          '<div class="pv-r">' + (tried ? "<span>Your vote:</span>" + [["new", "New page"], ["old", "Old page"]].map(([k, l]) => '<button type="button" class="b' + (pick[f] === k ? " on" : "") + '" data-pvv="' + f + ":" + k + '" aria-pressed="' + (pick[f] === k) + '">' + (pick[f] === k ? "✓ " : "") + l + "</button>").join("") : '<span class="muted">Open the new page once and you can vote on it here.</span>') + "</div></div>";
-      }).join("");
-      const s = Q("[data-pvs]"), any = !!pick.newgm; s.hidden = !any; s.style.display = any ? "" : "none"; s.classList.toggle("go", any);
-      s.textContent = v.newgm ? "🗳 Update my vote" : "🗳 Send my vote";
-    };
-    paint(); if (v0.newgm) pgtTally(Q("[data-pvt]")); Q("[data-pvc]").value = v0.note || "";
-    box.addEventListener("click", (e) => {
-      const u = e.target.closest("[data-pvu]"); if (u) { const [f, k] = u.dataset.pvu.split(":"); pgtUse(f, k === "1"); return; }
-      const v = e.target.closest("[data-pvv]"); if (v) { const [f, k] = v.dataset.pvv.split(":"); pick[f] = k; paint(); return; }
-      if (e.target.closest("[data-pvx]")) { ov.remove(); return; }
-      const s = e.target.closest("[data-pvs]"); if (!s || s.disabled) return;
-      const note = Q("[data-pvc]").value.trim(), m = Q("[data-pvm]"); s.disabled = true; m.textContent = "Sending…";
-      fetch(PGT_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: pgtPut({}).id, leagues: v0.newlg || "", games: pick.newgm, note }) }).then((r) => r.json()).then((d) => {
-        if (!d || !d.ok) throw new Error((d && d.error) || "");
-        pgtPut({ newgm: pick.newgm, note }); paint(); pgtTally(Q("[data-pvt]"));
-        m.textContent = "✅ Thanks! Your vote is in. You can change it until voting ends.";
-      }).catch((er) => { m.textContent = er.message && !/fetch|JSON|network/i.test(er.message) ? er.message : "Couldn't reach the vote box. Try again in a minute."; }).finally(() => { s.disabled = false; });
-    });
-    return ov;
-  }
-  function pgtPop() {   // the invite: SmallBall's main pages only, once a day until both votes are in
-    if (!pgtLive() || pgtDone() || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash)) return;
-    const seen = +pgtGet().seen || 0; if (seen && Date.now() - seen < 20 * 3600e3) return;
-    if (!pgtPop.t0) { pgtPop.t0 = Date.now(); return; }
-    if (Date.now() - pgtPop.t0 < 6000 || !popTurn("pgt")) return;
-    pgtPut({ seen: Date.now() });
-    popLite({ k: "pgt", ms: 20000, art: '<span style="font-size:26px;line-height:1">🗳</span>', t: "New Games page", s: "Try it, then vote", b: "Try & vote", go: () => pgtPicker() });
-  }
   function sstyRow() {
     return '<div class="s-row s-guard"><b style="min-width:140px">⭐ Star style</b><span style="display:inline-flex;gap:6px;align-items:center">' + starBadge(68, 7) + starBadge(62, 7) + "</span><span>" + esc(sstyName(sstyGet())) + " · 🎨 " + esc(sclrName(sclrGet())) + '</span><button type="button" class="s-btn" data-sstyopen>' + "Change" + "</button></div>";
   }
@@ -17950,6 +18927,152 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   // 🏭 Loss Factory (Slip, Dec 3): where skill is leaking. SmallBall's forgetting takes skill off men who aren't trained
   // (decay); this adds up every drop (and every rise) between the kit's snapshots of each man (tplog skh: one every few
   // hours you visit, kept 15 days, then as day sums, see skDays). Modes: 📉 Losses, 📈 Gains, ↕ Both. Ranges: 24 hours, 3, 7 and 14 days, a month.
+  // 🧬 Learn and forget rates (Benton, Jan 1, 2027: "Learn and forget rate for each player (actual code not measured)", "a nice way of showing
+  // data and making decisions without making the decision for them"; then "Maybe one hover for skills"). SmallBall gives every man 7 learn and 7
+  // forget rates, whole numbers from 20 to 79, that never change. Learn comes with your own club (/teams/<id>); forget only with a box score of a
+  // game he was in. Your own clubs only: a box score carries the other club's too, and the kit never reads, keeps or shows those.
+  // Shows the numbers and stops there: no grade, no "best at", no "replace him". One hover for every spot: a cell with data-sbxlf="pid:skill:value".
+  const LNF_KEY = "sbx-lnf-v1", LNF_BX = ["pitchSkill", "catchSkill", "passPower", "runPower", "swingSkill", "swingPower", "contactOdds"], LNF = { T: {}, busy: {}, sort: null, touch: false, tip: null, rk: null };
+  const LNF_V = { s: ["Skills", "His skills today."], l: ["Learn", "How fast he picks each skill up, 20 to 79. Higher means the same training gets him further."], f: ["Forget", "How fast each skill slips when it isn't trained, 20 to 79. Higher means he loses it sooner."] };
+  const lnfOn = () => on("lnf"), lnfAll = () => { try { return JSON.parse(localStorage.getItem(LNF_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const lnfOk = (a) => Array.isArray(a) && a.length === 7 && a.every((v) => v >= 1 && v <= 99), lnfSame = (a, b) => lnfOk(a) && lnfOk(b) && a.every((v, i) => v === b[i]);
+  const lnfView = () => { if (!lnfOn()) return "s"; try { const v = localStorage.getItem("sbx-lnf-view"); return LNF_V[v] ? v : "s"; } catch (_) { return "s"; } };
+  try { document.documentElement.dataset.sbxLnf = lnfOn() ? "1" : ""; } catch (_) {}   // for the Deluxe Trainer's top board (trainer-bridge.js)
+  // What a skill loses in a day without training, by forget rate (20s … 70s) across and skill (0–19 … 80+) down: averages the kit measured on idle clubs, Dec 2026.
+  const LNF_D = [[.23, .27, .31, .4, .43, .49], [.35, .42, .5, .59, .67, .73], [.59, .73, .84, .95, 1.08, 1.18], [.82, .99, 1.17, 1.34, 1.53, 1.68], [1.02, 1.25, 1.43, 1.63, 1.88, 2.11]];
+  function lnfWeek(v, f) {
+    const at = (a, x) => { x = Math.max(0, Math.min(a.length - 1, x)); const i = Math.min(a.length - 2, Math.floor(x)); return a[i] + (a[i + 1] - a[i]) * (x - i); };
+    for (let i = 0; i < 7; i++) v = Math.max(0, v - at(LNF_D.map((d) => at(d, (f - 25) / 10)), (v - 10) / 20));
+    return Math.round(v);
+  }
+  // one man's rates: l and f = 7 numbers in the kit's skill order, or null when the kit doesn't have them (yet)
+  function lnfRate(team, pid) {
+    const c = lnfAll()[team] || {}, T = LNF.T[team], m = (c.m || {})[pid], l = (T && T.L[pid]) || (c.c || {})[pid] || (m && m.l) || null;
+    return { l, f: m && lnfSame(m.l, l) ? m.f : null };   // a Rookie ticket keeps the player ID: new learn rates mean a new man, so the old forget rates are dropped
+  }
+  function lnfSave(team, fn) { try { const A = lnfAll(), c = A[team] || (A[team] = {}); fn(c); localStorage.setItem(LNF_KEY, JSON.stringify(A)); } catch (_) {} }
+  function lnfLoad(team, force) {
+    team = Number(team); const T = LNF.T[team];
+    if (!lnfOn() || !team || !ownIds().has(String(team))) return Promise.resolve(false);
+    if (LNF.busy[team]) return LNF.busy[team];
+    if (T && !force && Date.now() - T.at < (T.ok ? 10 * 6e4 : 6e4)) return Promise.resolve(T.ok);
+    return (LNF.busy[team] = lnfRead(team).catch(() => { LNF.T[team] = Object.assign({ L: {}, ids: [] }, LNF.T[team], { at: Date.now(), ok: false }); return false; }).finally(() => { delete LNF.busy[team]; lnfPaint(team); }));
+  }
+  async function lnfRead(team) {
+    const d = await getJSON(`/teams/${team}`, true), R = (d && d.roster) || [], L = {}; if (!Array.isArray(R) || !R.length) throw new Error("no roster");
+    for (const m of R) { const a = SITE_SK.map((k) => Math.round(+((m && m.learn) || {})[k] || 0)); if (m && m.player_id != null && lnfOk(a)) L[m.player_id] = a; }
+    const ids = R.map((m) => String(m.player_id)); LNF.T[team] = { at: Date.now(), ok: true, L, ids };
+    lnfSave(team, (c) => { c.c = Object.assign({}, c.c, L); for (const k of ["c", "m"]) for (const id of Object.keys(c[k] || {})) if (!ids.includes(id)) delete c[k][id]; });
+    const need = () => ids.filter((id) => !lnfRate(team, id).f); if (!need().length) return true;
+    lnfPaint(team);   // the learn rates show while the box scores are read
+    const gl = await getJSON(`/games/all?club=${team}`, true).catch(() => null), seen = new Set((lnfAll()[team] || {}).g || []);
+    const G = ((gl && gl.rows) || []).filter((r) => r && r.finished_at && !seen.has(r.game_id) && (String(r.home_team_id) === String(team) || String(r.away_team_id) === String(team))).sort((a, b) => b.game_id - a.game_id);
+    for (const r of G.slice(0, 6)) {   // newest first, one at a time, and only while somebody's are missing
+      if (!need().length) break;
+      let g; try { g = await getJSON(`/games/${r.game_id}`, true); } catch (_) { break; }
+      const S = ((g && g.rosters) || {})[String(r.home_team_id) === String(team) ? "home" : "away"]; if (!S || !Array.isArray(S.cards)) continue;
+      const got = {};
+      (S.player_ids || []).forEach((id, i) => { id = String(id); const q = (S.cards[i] || {}).rates; if (!q || !ids.includes(id)) return;
+        const l = LNF_BX.map((k) => Math.round(+(q[k] || {}).learn || 0)), f = LNF_BX.map((k) => Math.round(+(q[k] || {}).forget || 0)), now = L[id];
+        if (lnfOk(l) && lnfOk(f) && (!now || lnfSame(l, now))) got[id] = { l, f }; });
+      lnfSave(team, (c) => { c.m = c.m || {}; for (const id of Object.keys(got)) if (!c.m[id] || !lnfSame(c.m[id].l, L[id])) c.m[id] = got[id]; c.g = (c.g || []).concat(r.game_id).slice(-80); });
+      await sleep(400);
+    }
+    return true;
+  }
+  // what a skill cell carries: the hover's own tag, and its old tooltip as the hover's last line (an empty title keeps the browser's own tooltip away)
+  const lnfA = (pid, si, v, title, more) => lnfOn() ? ' data-sbxlf="' + esc(String(pid)) + ":" + si + ":" + Math.round(+v || 0) + '"' + (more ? ' data-sbxlfx="' + esc(more) + '"' : "") + ' title=""' + (title ? ' aria-label="' + esc(title) + '"' : "") : title ? ' title="' + esc(title) + '"' : "";
+  const lnfTd = (team, pid, si, k) => { const a = lnfRate(team, pid)[k]; return a ? String(a[si]) : LNF.busy[team] || !LNF.T[team] ? "…" : "–"; };
+  function lnfCss() {
+    if (document.getElementById("sbx-lf-css")) return; const st = document.createElement("style"); st.id = "sbx-lf-css";
+    st.textContent = `#sbx-lf-tip{all:initial;position:fixed;z-index:2147483600;box-sizing:border-box;width:236px;pointer-events:none;background:#101a2e;color:#f4ebd9;border:1px solid #facc15;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:9px 11px;font:14px/1.3 Barlow,system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+#sbx-lf-tip *{all:unset;box-sizing:border-box}#sbx-lf-tip .sbx-lf-h{display:block;font-weight:700;font-size:15px;margin:0 0 5px}#sbx-lf-tip .sbx-lf-r{display:grid;grid-template-columns:48px 1fr 22px;gap:8px;align-items:center;margin:3px 0}#sbx-lf-tip .sbx-lf-r>b{text-align:right;font-weight:700}
+#sbx-lf-tip .sbx-lf-b{display:block;position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.14)}#sbx-lf-tip .sbx-lf-b>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c)}#sbx-lf-tip .sbx-lf-b::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#f4ebd9}
+#sbx-lf-tip .sbx-lf-n{grid-column:2/-1;font-size:12px;color:#cbd5e1}#sbx-lf-tip .sbx-lf-p{display:block;margin-top:5px;font-size:13px}#sbx-lf-tip .sbx-lf-q{display:block;margin-top:2px;font-size:12px;color:#cbd5e1}
+.sbx-lf-vw{display:inline-flex;gap:4px;margin:0 0 4px}.sbx-lf-vw button{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.45);font:700 13px/1.2 Barlow,system-ui,sans-serif}.sbx-lf-vw button[aria-pressed=true]{background:#facc15;color:#1b1300;border-color:#facc15}.sbx-lf-vw button:focus-visible,.sbx-lf-so:focus-visible{outline:2px solid #facc15;outline-offset:2px}
+.sbx-lf-say{margin:0 0 8px;font-size:13px;opacity:.85}#sbx-recap .sb-grid thead th .sbx-lf-so{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:4px 0;text-align:center}
+td .sbx-lf-f{display:block;font-style:normal;font-weight:600;font-size:11px;line-height:1.1}#sbx-recap .sb-key i.sbx-lf-kf{background:linear-gradient(90deg,rgba(180,83,9,.08),rgba(180,83,9,.9))}
+.sbx-lf-t{width:100%;border-collapse:collapse;font:13px/1.3 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}.sbx-lf-t th,.sbx-lf-t td{padding:4px 3px;text-align:center;border-bottom:1px solid rgba(127,127,127,.3)}.sbx-lf-t tbody th{text-align:left;font-weight:700;white-space:nowrap}.sbx-lf-c{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+#sbx-lf-tix{margin:8px 0}#sbx-lf-tix p{margin:0 0 4px;font-size:13px}`;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  const LNF_C = { l: "#60a5fa", f: "#fb923c" };
+  function lnfName(team, pid) { const c = PROF[team] && PROF[team].data, m = ((c && c.roster) || []).find((x) => String(x.player_id) === String(pid)); if (m) return String(m.name).replace(/\*+$/, ""); const D = isTrainer() ? dtMen() : null, n = D && (D.men || []).find((x) => String(x.pid) === String(pid)); return n ? n.name : "This man"; }
+  function lnfTipHtml(h) {
+    const r = lnfRate(h.team, h.pid), T = LNF.T[h.team], wait = LNF.busy[h.team] || !T, v = h.v;
+    const bar = (k, l, none) => { const a = r[k]; return '<span class="sbx-lf-r"><span>' + l + "</span>" + (a ? '<span class="sbx-lf-b"><i style="--c:' + LNF_C[k] + ";width:" + (a[h.si] - 20) / 60 * 100 + '%"></i></span><b>' + a[h.si] + "</b>" : '<span class="sbx-lf-n">' + (wait ? "Reading…" : none) + "</span>") + "</span>"; };
+    return '<span class="sbx-lf-h">' + esc(lnfName(h.team, h.pid)) + ": " + esc(SKL[h.si][2]) + " " + v + "</span>" + bar("l", "Learn", T && !T.ok ? "Couldn't read it. Try again in a minute." : "SmallBall didn't send it.") + bar("f", "Forget", "Shows once he's played a game.") +
+      (r.f ? '<span class="sbx-lf-p">Left alone a week: ' + v + " to about " + lnfWeek(v, r.f[h.si]) + "</span>" : "") + (h.x ? '<span class="sbx-lf-q">' + esc(h.x) + "</span>" : "");
+  }
+  // which man and skill is under the mouse: a tagged cell, or a skill cell in SmallBall's own squad table on your club
+  function lnfHit(t) {
+    const e = t && t.closest && t.closest("[data-sbxlf],main table.squad tr.man[data-pid]>td"); if (!e) return null;
+    if (e.dataset.sbxlf != null) { const [pid, si, v] = e.dataset.sbxlf.split(":"), D = isTrainer() ? dtMen() : null, team = Number((document.getElementById("dt") && D && D.team) || tplanTeam()); return SKL[si] && team ? { e, team, pid, si: +si, v: +v, x: e.dataset.sbxlfx || "", go: !!e.closest("button,tr.man") } : null; }
+    const m = location.hash.match(/^#\/team\/(\d+)/), tr = e.parentElement, th = m && e.closest("table").querySelector("thead tr"), q = th && SQ_SK[((th.children[e.cellIndex] || {}).textContent || "").replace(/\?/g, "").trim()], d = m && PROF[m[1]] && PROF[m[1]].data;
+    const p = q != null && ownIds().has(m[1]) && d && (d.roster || []).find((x) => String(x.player_id) === tr.dataset.pid); return p ? { e, team: Number(m[1]), pid: tr.dataset.pid, si: q, v: Math.round(+p[SITE_SK[q]] || 0), x: "", go: true } : null;
+  }
+  const LNF_HOST = "#sbx-dsb,#sbx-tb,#sbx-dock,#sbx-dtk,#sbx-dtboard,#sbx-labhdr,#sbx-sthdr,[id^=sbx-lp-]";
+  function lnfPut() {   // beside the cell. In the trainers it stays over the board the cell is on, never over the men on the field
+    const h = LNF.tip, el = document.getElementById("sbx-lf-tip"); if (!h || !el) return; const a = h.e.getBoundingClientRect(); h.at = [a.left, a.top]; const w = el.offsetWidth, H = el.offsetHeight, host = isTrainer() && h.e.closest(LNF_HOST), cl = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+    let x = cl(a.left + a.width / 2 - w / 2, 6, innerWidth - w - 6), y = a.bottom + 8;
+    if (host) { const b = host.getBoundingClientRect(), R = Math.min(b.right, innerWidth - 4), L = Math.max(b.left, 4);
+      if (R - a.right - 8 >= w || a.left - 8 - L >= w) { x = R - a.right - 8 >= w ? a.right + 8 : a.left - 8 - w; y = cl(a.top + a.height / 2 - H / 2, Math.min(b.top, b.bottom - H), b.bottom - H); }
+      else { x = cl(L + (R - L - w) / 2, 4, innerWidth - w - 4); if (y + H > b.bottom) y = a.top - H - 8; }
+      y = cl(y, 4, innerHeight - H - 4);
+    } else if (y + H > innerHeight - 6) y = Math.max(6, a.top - H - 8);
+    el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
+  }
+  function lnfHide() { LNF.tip = null; clearTimeout(LNF.tm); document.getElementById("sbx-lf-tip")?.remove(); }
+  function lnfShow(h) {
+    lnfCss(); let el = document.getElementById("sbx-lf-tip"); if (!el) { el = document.createElement("div"); el.id = "sbx-lf-tip"; el.setAttribute("role", "status"); }
+    const dt = document.getElementById("dt"), par = dt && dt.contains(h.e) ? dt : document.fullscreenElement || document.body;   // the Deluxe Trainer lies over everything else, so the hover goes inside it
+    if (el.parentElement !== par) par.appendChild(el);
+    LNF.tip = h; lnfLoad(h.team); el.innerHTML = lnfTipHtml(h); lnfPut();
+    clearTimeout(LNF.tm); if (LNF.touch) LNF.tm = setTimeout(lnfHide, 7000);
+  }
+  addEventListener("pointerdown", (e) => { LNF.touch = e.pointerType === "touch"; }, true); addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") LNF.touch = false; }, { capture: true, passive: true });
+  for (const ev of ["mouseover", "focusin"]) document.addEventListener(ev, (e) => { if (LNF.touch || !lnfOn()) return; const h = lnfHit(e.target); if (h) lnfShow(h); else if (LNF.tip) lnfHide(); }, true);
+  document.documentElement.addEventListener("mouseleave", () => { if (!LNF.touch) lnfHide(); });
+  addEventListener("scroll", () => { const h = LNF.tip; if (h && h.e.isConnected) { const b = h.e.getBoundingClientRect(); if (Math.abs(b.top - h.at[1]) + Math.abs(b.left - h.at[0]) > 4) lnfHide(); } }, { capture: true, passive: true });   // the cell really moved (a board that redraws scrolls back to its place) addEventListener("hashchange", lnfHide);
+  setInterval(() => { const h = LNF.tip; if (!h || document.hidden || h.e.isConnected) return; const n = [...document.querySelectorAll('[data-sbxlf^="' + h.pid + ":" + h.si + ':"]')].find((x) => { const b = x.getBoundingClientRect(), a = document.getElementById("sbx-lf-tip"); return a && b.width; }); if (n) { const q = lnfHit(n); if (q) return lnfShow(q); } lnfHide(); }, 400);   // the trainers redraw their boards while you look
+  document.addEventListener("click", (e) => {
+    if (!lnfOn() || !e.target || !e.target.closest) return; const t = e.target;
+    const vb = t.closest("[data-lnfv]"); if (vb) { try { localStorage.setItem("sbx-lnf-view", vb.dataset.lnfv); } catch (_) {} const v = vb.dataset.lnfv; paintRecap(); document.querySelector('[data-lnfv="' + v + '"]')?.focus(); return; }
+    const so = t.closest("[data-lnfs]"); if (so) { const k = +so.dataset.lnfs, S = LNF.sort; LNF.sort = !S || S[0] !== k ? [k, -1] : S[1] < 0 ? [k, 1] : null; paintRecap(); document.querySelector('[data-lnfs="' + k + '"]')?.focus(); return; }
+    if (isTrainer()) lnfTicket(t);
+    if (!LNF.touch) return; const h = lnfHit(t); if (h && !(h.go && !h.e.closest("[data-lhpick]"))) lnfShow(h); else if (LNF.tip) lnfHide();   // phones and iPads: a tap, except where a tap already does something else (sends him, opens his window)
+  }, true);
+  setTimeout(() => { if (lnfOn() && isTrainer()) lnfLoad(tplanTeam()); }, 6000);   // in the trainers they're ready before you point at anything
+  function lnfPaint(team) {
+    if (LNF.tip && LNF.tip.team === Number(team)) { const el = document.getElementById("sbx-lf-tip"); if (el) { el.innerHTML = lnfTipHtml(LNF.tip); lnfPut(); } }
+    document.querySelectorAll("[data-sbxlfc]").forEach((td) => { const [tm, pid, si, k] = td.dataset.sbxlfc.split(":"); if (tm === String(team)) { const v = lnfTd(team, pid, +si, k); if (td.textContent !== v) td.textContent = v; } });
+    try { if (document.querySelector("#sbx-recap .sb-card") && CMP.team === Number(team)) paintRecap(); } catch (_) {}
+  }
+  // his numbers side by side, for the ticket box
+  function lnfTable(team, pid, sk) {
+    const AB = ["PIT", "GLV", "THR", "SPD", "SKL", "POW", "CON"], row = (l, c, f) => '<tr><th scope="row">' + (c ? '<span class="sbx-lf-c" style="background:' + c + '"></span>' : "") + l + "</th>" + AB.map((_, i) => f(i)).join("") + "</tr>";
+    return '<table class="sbx-lf-t"><thead><tr><th></th>' + AB.map((a, i) => '<th title="' + esc(SKL[i][2]) + '">' + a + "</th>").join("") + "</tr></thead><tbody>" + (sk ? row("Now", "", (i) => "<td>" + sk[i] + "</td>") : "") +
+      ["l", "f"].map((k) => row(LNF_V[k][0], LNF_C[k], (i) => '<td data-sbxlfc="' + [team, pid, i, k].join(":") + '">' + lnfTd(team, pid, i, k) + "</td>")).join("") + "</tbody></table>";
+  }
+  const lnfSkNow = (team, pid) => { const d = PROF[team] && PROF[team].data, m = ((d && d.roster) || []).find((x) => String(x.player_id) === String(pid)); return m ? SITE_SK.map((k) => Math.round(+m[k] || 0)) : null; };
+  // 🎟 Rookie and Super Rookie tickets (SmallBall's own tray in the trainer): the man you picked to leave, in numbers, before you press the button;
+  // then the new man's once he's there. The kit only shows them: it never picks a man and never presses anything.
+  function lnfTicket(t) {
+    if (t.closest("#inv-yes")) { const b = document.querySelector("#inv-man-list button.on[data-pid]"); if (b && /replace/i.test((document.getElementById("inv-man-q") || {}).textContent || "")) { const team = tplanTeam(), pid = b.dataset.pid, r = lnfRate(team, pid); LNF.rk = { team, pid, l: r.l, n: lnfName(team, pid) }; for (const s of [3, 8, 20]) setTimeout(lnfNewMan, s * 1000); } return; }
+    setTimeout(() => {
+      const ask = document.getElementById("inv-ask"), b = document.querySelector("#inv-man-list button.on[data-pid]"), note = document.getElementById("inv-man-note"), old = document.getElementById("sbx-lf-tix");
+      if (!ask || !ask.classList.contains("on") || !b || !note || !/replace/i.test((document.getElementById("inv-man-q") || {}).textContent || "")) { old?.remove(); return; }
+      const team = tplanTeam(), pid = b.dataset.pid, key = team + ":" + pid; if (!team || !ownIds().has(String(team)) || (old && old.dataset.k === key)) return;
+      lnfCss(); lnfLoad(team); if (!PROF[team]) profileOf(team, 6e4).then(() => { const x = document.getElementById("sbx-lf-tix"); if (x && x.dataset.k === key) x.innerHTML = body(); }).catch(() => {});
+      const body = () => "<p><b>" + esc(lnfName(team, pid)) + "</b>: how fast he learns and forgets each skill (20 to 79)</p>" + lnfTable(team, pid, lnfSkNow(team, pid));
+      const el = old || document.createElement("div"); el.id = "sbx-lf-tix"; el.dataset.k = key; el.innerHTML = body(); if (!old) note.insertAdjacentElement("afterend", el);
+    }, 60);
+  }
+  async function lnfNewMan() {
+    const k = LNF.rk; if (!k) return; await lnfLoad(k.team, true); const r = lnfRate(k.team, k.pid); if (!LNF.rk || !k.l || !r.l || lnfSame(r.l, k.l)) return;   // same rates = the ticket wasn't used
+    LNF.rk = null; try { await profileOf(k.team, 0); } catch (_) {} if (!popOk("lnfnew")) return; popMark("lnfnew"); const n = lnfName(k.team, k.pid);
+    popLite({ k: "lnfnew", ms: 20000, art: '<span style="font-size:26px;line-height:1">🧬</span>', t: n + "'s rates are in", s: "How fast your new man learns each skill", b: "See them", go: () => { lnfCss(); sbxModal("🧬 " + esc(n), lnfTable(k.team, k.pid, lnfSkNow(k.team, k.pid)) + '<p class="muted">Rates run from 20 to 79 and stay with him for good. His forget rates show once he has played a game.</p>'); } });
+  }
   const LF_MODE = "sbx-lf-mode", LF_DAYS = "sbx-lf-days";
   const lfGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } };
   function lossCard(team) {
@@ -17984,10 +19107,12 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
     // heat: each cell is shaded by its size against the biggest cell in the table (red = lost, green = gained)
     const cmx = Math.max(1, ...men.flatMap((id) => z.map((_, j) => Math.abs(val(id, j))))), tmx = Math.max(1, ...men.map((id) => Math.abs(mode === "both" ? key(id) : key(id))));
-    const heat = (n, mx, title) => { if (!n) return '<td class="h0"' + (title ? ' title="' + esc(title) + ': no change"' : "") + ">·</td>"; const a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / mx)).toFixed(2);
-      return '<td class="' + (n > 0 ? "hu" : "hd") + '" style="--a:' + a + '"' + (title ? ' title="' + esc(title) + " " + sg(n) + '"' : "") + ">" + sg(n) + "</td>"; };
-    const bothCell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j]; if (!g && !l) return '<td class="h0">·</td>'; const n = g - l, a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / cmx)).toFixed(2);
-      return '<td class="' + (n > 0 ? "hu" : n < 0 ? "hd" : "hn") + '" style="--a:' + a + '" title="' + SKL[j][2] + ": +" + g + " gained · −" + l + ' lost">' + sg(n) + "</td>"; };
+    const fr = {}, fRate = (id, j) => { const a = fr[id] === undefined ? (fr[id] = lnfOn() ? lnfRate(team, id).f : null) : fr[id]; return a ? '<i class="sbx-lf-f">f' + a[j] + "</i>" : ""; }, nowSk = {}; roster.forEach((m) => { nowSk[m.player_id] = m; }); if (lnfOn()) { lnfCss(); lnfLoad(team); }   // 🧬 f71 = his forget rate, under what he lost
+    const tagA = (id, j, more) => lnfA(id, j, (nowSk[id] || {})[SITE_SK[j]], "", more);
+    const heat = (n, mx, title, id, j) => { const tt = id != null && lnfOn() ? tagA(id, j, n ? sg(n) + " in this range" : "") : ""; if (!n) return '<td class="h0"' + (tt ? tt : title ? ' title="' + esc(title) + ': no change"' : "") + ">·</td>"; const a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / mx)).toFixed(2);
+      return '<td class="' + (n > 0 ? "hu" : "hd") + '" style="--a:' + a + '"' + (tt ? tt : title ? ' title="' + esc(title) + " " + sg(n) + '"' : "") + ">" + sg(n) + (tt && n < 0 ? fRate(id, j) : "") + "</td>"; };
+    const bothCell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j]; if (!g && !l) return '<td class="h0"' + tagA(id, j) + ">·</td>"; const n = g - l, a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / cmx)).toFixed(2);
+      return '<td class="' + (n > 0 ? "hu" : n < 0 ? "hd" : "hn") + '" style="--a:' + a + '"' + (lnfOn() ? tagA(id, j, "+" + g + " gained · −" + l + " lost in this range") : ' title="' + SKL[j][2] + ": +" + g + " gained · −" + l + ' lost"') + ">" + sg(n) + (l ? fRate(id, j) : "") + "</td>"; };
     const totCell = (n, mx) => '<td class="lftot"><div class="lfw"><span class="lfbar"><i class="' + (n >= 0 ? "u" : "d") + '" style="width:' + Math.max(2, Math.min(100, Math.abs(n) / mx * 100)).toFixed(1) + '%"></i></span><b class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '">' + sg(n) + "</b></div></td>";
     const manTot = (id) => mode === "gain" ? sum(G[id] || z) : mode === "loss" ? -sum(L[id] || z) : key(id);
     const clubV = z.map((_, j) => mode === "gain" ? TG[j] : mode === "loss" ? -TL[j] : TG[j] - TL[j]), clubMx = Math.max(1, ...clubV.map(Math.abs)), clubT = mode === "gain" ? sG : mode === "loss" ? -sL : net;
@@ -18001,10 +19126,10 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       : mode === "both" ? tile("+" + sG, "skill gained", "u") + tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(sg(net), "net", net >= 0 ? "u" : "d") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o")
       : tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(perDay == null ? "–" : perDay ? "−" + perDay.toFixed(1) : "0", "lost per day", "o") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o") + tile(men.length + " / " + ids.length, "men leaking", "b")) + "</div>";
     const table = men.length ? '<div class="sbx-pitch-scroll"><table class="lft"><thead><tr><th class="lfnm">Man</th>' + SKL.map(([k, , nm]) => '<th title="' + esc(nm) + '">' + k + "</th>").join("") + '<th class="lftot">' + (mode === "both" ? "Net" : "Total") + "</th></tr></thead><tbody>" +
-      men.map((id) => '<tr><th class="lfnm" title="' + esc(name[id] || "#" + id) + '">' + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => mode === "both" ? bothCell(id, j) : heat(val(id, j), cmx, SKL[j][2])).join("") + totCell(manTot(id), tmx) + "</tr>").join("") +
+      men.map((id) => '<tr><th class="lfnm" title="' + esc(name[id] || "#" + id) + '">' + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => mode === "both" ? bothCell(id, j) : heat(val(id, j), cmx, SKL[j][2], id, j)).join("") + totCell(manTot(id), tmx) + "</tr>").join("") +
       '</tbody><tfoot><tr class="lfclub"><th class="lfnm">Club</th>' + clubV.map((n, j) => heat(n, clubMx, SKL[j][2])).join("") + '<td class="lftot"><div class="lfw"><span class="lfbar" style="visibility:hidden"></span><b class="' + (clubT > 0 ? "up" : clubT < 0 ? "dn" : "") + '">' + sg(clubT) + "</b></div></td></tr></tfoot></table></div>"
       : '<div class="empty">' + (mode === "loss" ? "Nobody lost skill in this range. 🎉" : mode === "gain" ? "No gains logged in this range." : "No change logged in this range.") + "</div>";
-    return '<div class="trd lf ' + mode + '">' + head + part + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change · hover a cell for details</div></div>";
+    return '<div class="trd lf ' + mode + '">' + head + part + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change" + (lnfOn() && mode !== "gain" ? " · the small f number = his forget rate for that skill, 20 to 79 (higher slips faster)" : "") + " · " + (MOBILE || TABLET ? "tap" : "hover") + " a cell for details</div></div>";
   }
   // 📊 The Skill board under your own club's squad (every view, computers and phones). Slip, Dec 19: "Don't see it on mobile
   // squad page": it only lived in an old recap view nothing opened any more.
@@ -18035,25 +19160,29 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     if (!base && CMP.team === team && CMP.list) base = cardAt(team, CMP.list.slice().reverse(), (g) => g.f <= cut);
     if (!base && K.length && now - K[0].at > 36e5) { base = K[0].sk; since = new Date(K[0].at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
     const chg = (id, i, v) => { const b = base && base[id]; if (!b || b[i] == null) return ""; const dl = Math.round(v - b[i]); return dl ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl)}</sup>` : ""; };
+    const LV = lnfView(), LR = {}; if (lnfOn()) { lnfCss(); lnfLoad(team); for (const m of d.roster) LR[m.player_id] = lnfRate(team, m.player_id); }
     const men = d.roster.slice().sort((a, b) => (a.position ? POS_ORDER.indexOf(a.position) : 99) - (b.position ? POS_ORDER.indexOf(b.position) : 99) || a.slot - b.slot);
+    if (lnfOn() && LNF.sort) { const [q, dir] = LNF.sort, val = (m) => LV === "s" ? Math.round(+m[SITE_SK[q]] || 0) : (LR[m.player_id][LV] || [])[q]; men.sort((a, b) => { const x = val(a), y = val(b); return x == null || y == null ? (x == null) - (y == null) : (x - y) * dir; }); }
     // Colors run from 0 to the club's best number (at least 50), so a young club's spread still shows.
     const top = Math.max(50, ...d.roster.flatMap((m) => SITE_SK.map((k) => +m[k] || 0)));
     const RL = typeof kitRoll === "function" ? kitRoll(team) : null;   // private kit only
     const rollTd = (id) => { if (!RL) return ""; const r = RL[id]; if (!r) return `<td class="sb-roll" title="Not enough training logged for this man yet">–</td>`; const v = r.roll, c = v < 0.75 ? "#dc2626" : v < 0.9 ? "#f59e0b" : v >= 1.15 ? "#16a34a" : "inherit"; const per = r.sk ? "&#10;By skill (learn × / forget ×, vs clubmates):&#10;" + SK.map((k, i) => { const x = r.sk[i]; return `${k}: ${x.l != null ? x.l.toFixed(2) + "×" : "–"} / ${x.f != null ? x.f.toFixed(2) + "×" : "–"}`; }).join("&#10;") : "&#10;Per-skill detail builds as the kit logs training (a few weeks)."; return `<td class="sb-roll" style="color:${c};font-weight:700" title="Learns ${r.learn.toFixed(2)}× and forgets ${r.forget.toFixed(2)}× the club's typical man (${RL._days.toFixed(1)} days logged${RL._acc ? ", running totals" : ""}). 1.00 = a typical roll, what a fresh rookie averages.${per}">${v.toFixed(2)}</td>`; };
-    const cell = (v, hit, extra) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return `<td class="sb-c${hit ? " hit" : ""}" style="background:rgba(37,99,235,${a.toFixed(2)});${a > 0.5 ? "color:#fff" : ""}">${Math.round(v)}${extra || ""}</td>`; };
+    const rCell = (m, i) => { const v = (LR[m.player_id][LV] || [])[i], a = v == null ? 0 : 0.08 + 0.82 * Math.max(0, Math.min(59, v - 20)) / 59; return `<td class="sb-c"${lnfA(m.player_id, i, m[SITE_SK[i]])} style="background:rgba(${LV === "f" ? "180,83,9" : "37,99,235"},${a.toFixed(2)});${a > (LV === "f" ? 0.68 : 0.5) ? "color:#fff" : ""}">${v == null ? (LNF.busy[team] ? "…" : "–") : v}</td>`; };
+    const cell = (v, hit, extra, tag) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return `<td class="sb-c${hit ? " hit" : ""}"${tag || ""} style="background:rgba(37,99,235,${a.toFixed(2)});${a > 0.5 ? "color:#fff" : ""}">${Math.round(v)}${extra || ""}</td>`; };
     const rows = men.map((m) => {
       const t = tr[m.player_id] || [], tp = +m.tp || 0;
-      return `<tr><th>${esc(String(m.name).replace(/\*+$/, ""))}</th><td class="sb-pos">${m.position ? esc(m.position) : "bench"}</td>${SITE_SK.map((k, i) => cell(+m[k] || 0, t.includes(k), chg(m.player_id, i, +m[k] || 0))).join("")}
+      return `<tr><th>${esc(String(m.name).replace(/\*+$/, ""))}</th><td class="sb-pos">${m.position ? esc(m.position) : "bench"}</td>${SITE_SK.map((k, i) => lnfOn() && LV !== "s" ? rCell(m, i) : cell(+m[k] || 0, t.includes(k), chg(m.player_id, i, +m[k] || 0), lnfA(m.player_id, i, m[k]))).join("")}
         <td class="sb-tp"><span class="sb-tpbar"><i style="width:${Math.round(tp / max * 100)}%"></i></span>${Math.round(tp)}</td>${rollTd(m.player_id)}</tr>`;
     }).join("");
     const starters = men.filter((m) => m.position), avg = (k, list) => list.length ? list.reduce((a, m) => a + (+m[k] || 0), 0) / list.length : 0;
     const avgChg = (k, i) => { if (!base) return ""; const L2 = starters.filter((m) => base[m.player_id]); if (!L2.length) return ""; const dl = L2.reduce((a, m) => a + (+m[k] || 0) - base[m.player_id][i], 0) / L2.length; return Math.abs(dl) >= 0.5 ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl).toFixed(1)}</sup>` : ""; };
-    const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${Math.round(avg(k, starters))}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>`;
+    const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => { if (LV === "s") return `<td>${Math.round(avg(k, starters))}${avgChg(k, i)}</td>`; const A = starters.map((m) => (LR[m.player_id][LV] || [])[i]).filter((v) => v != null); return `<td>${A.length ? Math.round(A.reduce((a, v) => a + v, 0) / A.length) : "–"}</td>`; }).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>`;
     const chgNote = base ? ` · <span class="up">+</span>/<span class="dn">−</span> = change ${since ? `since ${since}` : "in the last 24 hours"}` : ` · 24-hour change shows once the kit has a day of records`;
     const lastKs = [...new Set(Object.values(tr).flat().filter((x) => x !== "rest"))];
-    return `<section class="sb-card"><h4>Skill board <span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>
-      <div class="sbx-pitch-scroll"><table class="sb-grid"><thead><tr><th></th><th></th>${SK.map((k) => `<th title="${SK_NAME[k]}">${k}</th>`).join("")}<th>TP</th>${RL ? `<th title="🎲 Roll: his hidden learn/forget roll vs his clubmates. 1.00 = typical (what a rookie averages). Red under 0.75, green 1.15+.">🎲 Roll</th>` : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
-      <div class="sb-key"><span>0</span><i></i><span>${Math.round(top)}</span><span>· colors scale to this club's best skill</span>${RL ? `<span>· 🎲 Roll = learn ÷ forget vs clubmates (${RL._days.toFixed(1)} days logged); 1.00 is a typical roll</span>` : ""}</div></section>`;
+    const lnfHd = lnfOn() ? `<div class="sbx-lf-vw" role="group" aria-label="What the board shows">${Object.keys(LNF_V).map((v) => `<button type="button" data-lnfv="${v}" aria-pressed="${v === LV}">${LNF_V[v][0]}</button>`).join("")}</div><p class="sbx-lf-say">${LV === "s" ? "" : LNF_V[LV][1] + " "}${MOBILE || TABLET ? "Tap" : "Hover"} a number for both of his rates. ${MOBILE || TABLET ? "Tap" : "Click"} a heading to sort.</p>` : "";
+    return `<section class="sb-card"><h4>Skill board <span class="sbx-muted">${LV === "s" ? `· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}` : `· ${LNF_V[LV][0].toLowerCase()} rates`}</span></h4>${lnfHd}
+      <div class="sbx-pitch-scroll"><table class="sb-grid"><thead><tr><th></th><th></th>${SK.map((k, i) => { if (!lnfOn()) return `<th title="${SK_NAME[k]}">${k}</th>`; const s = LNF.sort && LNF.sort[0] === i ? LNF.sort[1] : 0; return `<th title="${SK_NAME[k]}"${s ? ` aria-sort="${s < 0 ? "descending" : "ascending"}"` : ""}><button type="button" class="sbx-lf-so" data-lnfs="${i}">${k}${s ? (s < 0 ? " ▾" : " ▴") : ""}</button></th>`; }).join("")}<th>TP</th>${RL ? `<th title="🎲 Roll: his hidden learn/forget roll vs his clubmates. 1.00 = typical (what a rookie averages). Red under 0.75, green 1.15+.">🎲 Roll</th>` : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
+      <div class="sb-key">${LV === "s" ? `<span>0</span><i></i><span>${Math.round(top)}</span><span>· colors scale to this club's best skill</span>` : `<span>20</span><i${LV === "f" ? ` class="sbx-lf-kf"` : ""}></i><span>79</span><span>· his own for good, the middle is about 50 · a forget rate shows once he has played a game</span>`}${RL ? `<span>· 🎲 Roll = learn ÷ forget vs clubmates (${RL._days.toFixed(1)} days logged); 1.00 is a typical roll</span>` : ""}</div></section>`;
   }
   // The site's own note of the last session ("trained"), placed in time by when everyone's TP ran out.
   // Shown when the kit didn't see that session itself (e.g. a club that's brand new to the kit).
@@ -18377,15 +19506,15 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const tab = (k, l) => '<button type="button" class="b' + (k === mode ? " go" : "") + '" data-sqpt="' + k + '">' + l + "</button>";
     let body = "";
     if (mode === "skills") {
-      const { GG, LL } = skillGL(team, d, RNG), men = d.roster;
+      const { GG, LL } = skillGL(team, d, RNG), men = d.roster; lnfLoad(team);
       const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk && k.sk[pid]).sort((a, b) => a.at - b.at), st0 = Date.now() - RNG * 864e5;
       let base = null; for (const k of K) { if (k.at <= st0) base = k; else break; } if (!base) base = K[0] || null;
       const NM = ["Pitch", "Catch (glove)", "Throw", "Speed", "Bat skill", "Power", "Contact"], AB = ["PIT", "GLV", "THR", "SPD", "SKL", "POW", "CON"];
-      body = '<table class="sqp-t"><thead><tr><th>Skill</th><th>Now</th><th>Star</th><th class="up">+</th><th class="dn">−</th><th>Net</th><th title="His place on the club">Rank</th><th>Club avg</th></tr></thead><tbody>' +
+      body = '<table class="sqp-t"><thead><tr><th>Skill</th><th>Now</th><th>Star</th>' + (lnfOn() ? '<th title="How fast he picks it up, 20 to 79">Learn</th><th title="How fast it slips when it isn\'t trained, 20 to 79">Forget</th>' : "") + '<th class="up">+</th><th class="dn">−</th><th>Net</th><th title="His place on the club">Rank</th><th>Club avg</th></tr></thead><tbody>' +
         SITE_SK.map((k, q) => { const v = Math.round(+P[k] || 0), g = GG[P.player_id] ? GG[P.player_id][q] : 0, l = LL[P.player_id] ? LL[P.player_id][q] : 0, n = g - l, all = men.map((x) => Math.round(+x[k] || 0)), avg = all.reduce((a, b) => a + b, 0) / (all.length || 1);
           const hd = Object.keys(SQ_SK).find((h) => SQ_SK[h] === q), tier = (txt(tr, hd).match(/\d+/) || [""])[0];
-          return "<tr><th>" + AB[q] + ' <span class="muted">' + NM[q] + "</span></th><td><b>" + v + "</b></td><td>" + (tier ? tier + "★" : "") + '</td><td class="up">' + (g ? "+" + g : "") + '</td><td class="dn">' + (l ? "−" + l : "") + '</td><td class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '"><b>' + (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0") + "</b></td><td>#" + rank(all, v) + "/" + all.length + "</td><td>" + avg.toFixed(1) + "</td></tr>"; }).join("") + "</tbody></table>" +
-        '<p class="muted">+ gained, − lost and net over the last ' + RNGW + (base ? " (kit records from " + new Date(base.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")" : "") + ". Star = SmallBall's tier.</p>";
+          return "<tr><th>" + AB[q] + ' <span class="muted">' + NM[q] + "</span></th><td><b>" + v + "</b></td><td>" + (tier ? tier + "★" : "") + "</td>" + (lnfOn() ? ["l", "f"].map((x) => '<td data-sbxlfc="' + [team, P.player_id, q, x].join(":") + '">' + lnfTd(team, P.player_id, q, x) + "</td>").join("") : "") + '<td class="up">' + (g ? "+" + g : "") + '</td><td class="dn">' + (l ? "−" + l : "") + '</td><td class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '"><b>' + (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0") + "</b></td><td>#" + rank(all, v) + "/" + all.length + "</td><td>" + avg.toFixed(1) + "</td></tr>"; }).join("") + "</tbody></table>" +
+        '<p class="muted">+ gained, − lost and net over the last ' + RNGW + (base ? " (kit records from " + new Date(base.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")" : "") + ". Star = SmallBall's tier." + (lnfOn() ? " Learn and forget rates run from 20 to 79: higher learns faster, and higher forgets faster." : "") + "</p>";
     } else {
       const bc = ix("BC"), ST = heads.map((h, i) => [h, i]).filter(([h, i]) => h && i > Math.max(bc, ix("Name")) && !/^(Mood|TP|Overall)$/i.test(h));
       const num = (r, i) => { const v = parseFloat((r.children[i] ? r.children[i].textContent : "").replace(/[^\d.\-]/g, "")); return isFinite(v) ? v : null; };
@@ -21759,7 +22888,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   const FFX = /Firefox\//.test(navigator.userAgent);
   const STORE_URL = FFX ? "https://addons.mozilla.org/firefox/addon/smallball-club-kit/" : "https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee";
   const STORE_ADD = FFX ? "Add to Firefox ›" : "Add to Chrome ›";
-  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxClubs", "sbxClubSets", "sbxNotes", "sbxAlertCfg"];
+  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxSocLogos", "sbxClubs", "sbxClubSets", "sbxNotes", "sbxAlertCfg"];
   const kitEd = (() => { if (TABLET || MOBILE) return "mobile"; try { return (chrome.runtime.getManifest().permissions || []).includes("downloads") ? "download" : "store"; } catch (_) { return "mobile"; } })();
   const lsJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
   const handOver = (cb) => { try { chrome.storage.local.get(MIG_KEYS, (r) => { try { localStorage.setItem(MIG_KEY, JSON.stringify({ at: Date.now(), data: r || {} })); } catch (_) {} chrome.storage.local.set({ sbxHandedAt: Date.now() }); if (cb) cb(); }); } catch (_) { if (cb) cb(); } };
@@ -22032,7 +23161,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   // highest this device has seen (sbx-peaks), since SmallBall only shows today's stars. Read-only.
   const PEAKS = { d: null, at: 0, busy: 0 }, PKP = {};
   function pkLoad() {
-    if (!PEAKS.busy && Date.now() - PEAKS.at > 1800000) { PEAKS.busy = 1; liveGet("docs/seasons/peaks.json").then((d) => { if (d && d.clubs) PEAKS.d = d; }).catch(() => {}).finally(() => { PEAKS.busy = 0; PEAKS.at = Date.now(); }); }
+    if (!PEAKS.busy && Date.now() - PEAKS.at > 1800000) { PEAKS.busy = 1; liveGet("docs/seasons/peaks.json").then((d) => { if (d && d.clubs) PEAKS.d = d; }).catch(() => {}).finally(() => { PEAKS.busy = 0; PEAKS.at = Date.now(); if (PEAKS.ot && PEAKS.d) { PEAKS.ot = 0; otDraw(); } }); }
     return PEAKS.d;
   }
   function pkProf(id) {
@@ -22381,7 +23510,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
   function gnewSections(main, acts) {
     const H = document.documentElement, gp = acts.closest(".gp"), col = acts.parentElement, wide = !(MOBILE || TABLET);
     gnewCss(); lgpCss();
-    if (!H.classList.contains("sbx-gnew")) { document.getElementById("sbx-gsec")?.remove(); document.getElementById("sbx-gswap")?.remove(); H.classList.add("sbx-gnew"); }
+    if (!H.classList.contains("sbx-gnew")) { document.getElementById("sbx-gsec")?.remove(); H.classList.add("sbx-gnew"); }
     H.classList.add("sbx-gsec-on"); H.classList.toggle("sbx-gsec-wide", wide);
     const tag = (el, k) => { if (el && el.dataset.sbxgs !== k) el.dataset.sbxgs = k; };
     const mk = (id, cls, fn) => { let el = document.getElementById(id); if (!el || el.parentNode !== col) { el?.remove(); el = document.createElement("div"); el.id = id; el.className = cls; el.addEventListener("click", fn); col.appendChild(el); } return el; };
@@ -22404,7 +23533,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
     let bar = document.getElementById("sbx-gsec");
     if (!bar || bar.nextElementSibling !== gp) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-gsec"; gp.insertAdjacentElement("beforebegin", bar); bar.addEventListener("click", (e) => { const b = e.target.closest("[data-gsec]"); if (b) gnewGo(b.dataset.gsec); }); }
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });
-    const h = GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const h = gstarIn(GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>"));
     if (bar.dataset.h !== h) { bar.dataset.h = h; bar.innerHTML = h; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
     if (k === "hist") {
@@ -22427,7 +23556,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
   const g5On = () => on("games05") && /^#\/games\b/.test(location.hash);
   function g5Quick() {
     const me = navCur(), P = (PROF[me] || {}).data || {}, G = y5Get("/games/all", 60000), n = ((G || {}).rows || []).filter((g) => g.live).length, q = (h, t, i, c) => '<a class="g5-q' + (c ? " " + c : "") + '" href="' + h + '" title="' + i + '">' + t + "</a>";
-    return q("#/y05/live", "Live" + (n ? " <b>" + n + "</b>" : ""), "Live games", "g5-ql") + (P.league_id ? q("#/y05/pro" + (+P.league_id), esc(P.league_name || "ProLeague"), "This club's ProLeague", "g5-qm") : "") + q("#/y05/recent", "Recent", "Recent games") +
+    return q("#/y05/live", "Live" + (n ? " <b>" + n + "</b>" : ""), "Live games", "g5-ql") + (P.league_id ? q("#/y05/pro" + (+P.league_id), esc(P.league_name || "ProLeague"), "This club's ProLeague", "g5-qm") : "") + (on("newgm") || on("gamestabs") || !gstarTier() ? "" : q("#/y05/star" + gstarTier(), gstarTier() + "★ League", "Every club at your star rating")) + q("#/y05/recent", "Recent", "Recent games") +
       q("#/season", "Leagues", "Standings and every league") + q("#/y05/userleagues", "User Leagues", "Leagues run by players") + (on("hillpage") ? q("#/hill", "The Hill", "Hold the Hill") : "") + (on("tourpage") ? q("#/tourneys", "Tournaments", "Every SBTC tournament") : "") +
       (on("hillpage") || on("tourpage") ? q("#/sbtc", "My SBTC", "Your clubs, the Hill and tournaments") : "") + (on("plhq") && P.league_id ? q("#/plhq", "PL HQ", "Pro League HQ") : "") + q("#/y05/top100", "Top 100", "Top 100 clubs") + q("#/y05/search", "Search", "Find a club") + q("#/library", "Rules", "How to play");
   }
@@ -27560,6 +28689,11 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   const stChip = (st) => (st == null || st === "" ? "" : (sstyOn() || on("gstars")) ? starBadge(Math.round(Number(st) * 10), Math.ceil(Number(st)) || null) : '<span class="ms-st" style="--tc:' + tierColor(Math.ceil(Number(st)) || 0) + '">' + esc(Number(st).toFixed(1).replace(/\.0$/, "")) + "★</span>");
   // A tournament's star rule ("0–6★ clubs", "Any club") as [min, max]
   const tStarRange = (t) => { const m = /(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*★/.exec(String((t && t.stars) || "")); if (m) return [Number(m[1]), Number(m[2])]; const u = /(?:up to|under|≤)\s*(\d+)/i.exec(String((t && t.stars) || "")); return u ? [0, Number(u[1])] : [0, 99]; };
+  // Does a club fit a tournament's stars? SmallBall's whole-star level decides (71 stars = 8.0★ = level 8), and in the Slow Pitch
+  // leagues a club that has ever been above 7.9★ stays in the Majors (Tournament Central 4.74).
+  const tStarFit = (t, c) => { if (c.st == null) return true; const [lo, hi] = tStarRange(t); let lv = Math.max(1, Math.ceil(c.st - 1e-9));
+    if (lv < 8 && /slow pitch m(aj|in)or league/i.test(String((t && t.name) || ""))) { const d = pkLoad(); if (!d) PEAKS.ot = 1; const pk = d && d.clubs && d.clubs[c.id]; if (pk && pk[0] >= 8) lv = 8; }
+    return lv >= lo && lv <= hi; };
   // ✍️ The tournament sign-up form, filled in with a club when the bracket says how (pf), else plain
   function signUrl(t, D, c) {
     const pf = D && D.pf, base = (pf && pf.url) || (D && D.form) || (t && t.form) || "";
@@ -27640,8 +28774,8 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       const openT = list.filter((t) => t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) && TP.D[t.slug]), backAll = {};
       openT.forEach((t) => tpArr(TP.D[t.slug].back).forEach((id) => { backAll[String(id)] = 1; }));
       const inAny = (id) => openT.some((t) => !(otSt(t.slug, id) && otSt(t.slug, id).s !== "out") && otIn(t, TP.D[t.slug], id));   // one you just put in keeps its row, with Undo
-      openT.forEach((t) => { const D = TP.D[t.slug], [lo, hi] = tStarRange(t);
-        clubs.filter((c) => backAll[c.id] && !inAny(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) =>
+      openT.forEach((t) => { const D = TP.D[t.slug];
+        clubs.filter((c) => backAll[c.id] && !inAny(c.id) && tStarFit(t, c)).forEach((c) =>
           alerts.push('<div class="ms-alert"><span>🔁 <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + (D.seasonal ? "</b>: new season! <b>" : "</b>: sign-ups are open! <b>") + esc(c.name) + "</b> played last time" + (D.seasonal ? " and isn't signed up automatically any more." : ".") + (t.signupClose ? " Closes" + cdn(new Date(t.signupClose).toISOString()) : "") +
             "</span>" + otBtn(t, D, c, "a" + c.id, "🔁 Sign up again", "ms-a g") + "</div>" + otMsg("a" + c.id, t.slug))); });
     } catch (_) {}
@@ -27656,8 +28790,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     // ✍️ Open sign-ups: one row per tournament, a chip per club that can still join (instead of the same chips on every card)
     const ups = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (t.status !== "signups" || (t.signupClose && t.signupClose < Date.now())) return;
-      const [lo, hi] = tStarRange(t);
-      const ok = clubs.filter((c) => (otSt(t.slug, c.id) || !otIn(t, D, c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001)));
+      const ok = clubs.filter((c) => (otSt(t.slug, c.id) || !otIn(t, D, c.id)) && tStarFit(t, c));
       if (!ok.length) return;
       const nIn = ok.filter((c) => otIn(t, D, c.id)).length, op = t.slug in OT.open ? OT.open[t.slug] : ok.length <= 8;
       ups.push('<details class="ms-upd" data-otup="' + esc(t.slug) + '"' + (op ? " open" : "") + '><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + (ok.length - nIn) + (ok.length - nIn === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
@@ -28533,7 +29666,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const otSt = (slug, id) => OT.st[otKey(slug, id)] || null;
   const otIn = (t, D, id) => { const o = otSt(t.slug, id); return o && o.s === "in" ? true : o && o.s === "out" ? false : !!tStatus(t, D, id); };
   // Has a club of yours that this tournament's stars fit and that isn't in it yet
-  const otFits = (t, D) => { if (t.signupClose && t.signupClose < Date.now()) return false; const [lo, hi] = tStarRange(t); return (MY.clubs || []).some((c) => !otIn(t, D, c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))); };
+  const otFits = (t, D) => { if (t.signupClose && t.signupClose < Date.now()) return false; return (MY.clubs || []).some((c) => !otIn(t, D, c.id) && tStarFit(t, c)); };
   const otNm = (n) => String(n || "").replace(/\s*-?XsT-?\s*$/i, "");
   // One club's button for one tournament: tap → signing up → ✓ in, with Undo. `where` = which list it sits in (its message shows there).
   function otBtn(t, D, c, where, label, cls) {
@@ -28636,8 +29769,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       redraw(); })(); }
     // this tournament's sign-ups: your clubs not in it yet that fit its stars
     let sign = "";
-    if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const [lo, hi] = tStarRange(t), inIds = new Set((D.entrants || []).map((e) => String(e.id)));
-      sign = (MY.clubs || []).filter((c) => (otSt(t.slug, c.id) || !inIds.has(c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => otBtn(t, D, c, "p", "✍️ Sign up " + esc(otNm(c.name)) + stChip(c.st), "ms-a g")).join(""); if (sign) sign += otMsg("p", t.slug); }
+    if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const inIds = new Set((D.entrants || []).map((e) => String(e.id)));
+      sign = (MY.clubs || []).filter((c) => (otSt(t.slug, c.id) || !inIds.has(c.id)) && tStarFit(t, c)).map((c) => otBtn(t, D, c, "p", "✍️ Sign up " + esc(otNm(c.name)) + stChip(c.st), "ms-a g")).join(""); if (sign) sign += otMsg("p", t.slug); }
     const rows = [...reg.values()].map((r) => ({ c: [clubA(r.name, r.id), stChip(r.st), r.what.map((w) => "<div>" + esc(w) + "</div>").join("")] }));
     return htBox("My SBTC", '<a href="#/sbtc">Open My SBTC ›</a>', (rows.length ? clpTable([["Club", 1], ["Stars"], ["Where it stands", 1]], rows) : '<p>None of your clubs are in SBTC yet. <a href="#/sbtc">Add one on My SBTC ›</a></p>') +
       (sign ? '<div id="sbx-ot-p" style="padding-top:12px;scroll-margin-top:90px"><b>One tap puts a club in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + ':</b><div class="ms-acts">' + sign + "</div></div>" : ""));
@@ -29996,11 +31129,22 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // while the page is open. Only hides SmallBall's own parts, never changes them.
   const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["lg", "🏟 Leagues"], ["all", "☰ All"]];   // ☰ All = the whole page, the old way
   const GSEC = { k: "big" };
+  // 🌟 The star league of the club you're playing as, one press from the Games page (a player's idea, Benton's yes Jan 1 2027): a good match is a game
+  // against a club at your own star rating, so that list is the one to pick from. It sits in the row of tabs, right after ProLeague.
+  const GST = {};
+  function gstarTier() {
+    const me = navCur(), c = PROF[me], P = c && c.data; if (!me) return 0;
+    if ((!c || Date.now() - c.at > 600000) && !(Date.now() - (GST[me] || 0) < 60000)) { GST[me] = Date.now(); profileOf(me, 600000).then(() => gamesSections()).catch(() => {}); }
+    const t = Math.round(+(P || {}).star10 || 0); return t >= 1 && t <= 10 ? t : 0;
+  }
+  const gstarBtn = () => { const t = gstarTier(); return t ? '<button type="button" data-gstar="' + t + '" title="Every club at your star rating, best first. A game against one of them is a good match.">🌟 ' + t + "★ League ›</button>" : ""; };
+  const gstarIn = (L) => { const b = gstarBtn(), i = L.findIndex((x) => x.includes('data-gsec="pro"')); if (b) L.splice(i < 0 ? 1 : i + 1, 0, b); return L.join(""); };
+  document.addEventListener("click", (e) => { const b = e.target && e.target.closest && e.target.closest("[data-gstar]"); if (!b) return; const me = navCur(); location.hash = "#/y05/star" + b.dataset.gstar; window.scrollTo({ top: 0 }); if (me) y5Mark(me); });
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
     const gh = acts && /^#\/games\b/.test(location.hash) && acts.closest(".gp") && main.querySelector(".gp-find");
     if (gh && on("newgm")) { gnewSections(main, acts); return; }
-    gnewOff(); if (gh) { lgpCss(); lgpSwap(main, "sbx-gswap", "newgm", false, "New Games page", "⚔️ <b>Try the new Games page:</b> Quick challenge first, and your game history on its own tab."); }
+    gnewOff(); if (gh) lgpCss();   // the old page has no invite: the new one is a switch in Settings (Slip, Jan 1 2027: "Keep it as an option")
     if (!on("gamestabs") || !acts || !/^#\/games\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-gsec")) H.removeAttribute("data-sbx-gsec"); H.classList.remove("sbx-gsec-on", "sbx-gsec-wide"); document.getElementById("sbx-gsec")?.remove(); return; }
     // on a computer the right column (On the air, your games) stays put, so no 📺 Live tab there
     const wide = !(MOBILE || TABLET);
@@ -30023,7 +31167,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const fx = main.querySelector(".gp-fix summary"), fxn = fx && (fx.textContent.match(/(\d+)\s+of\s+(\d+)/) || []);
     const extra = { pro: fxn && fxn[2] ? fxn[1] + "/" + fxn[2] : "" };
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });   // ⚡ games due (⭐ ProLeague: games you can start): a count on that tab
-    const html = GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const html = gstarIn(GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>"));
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
   }
@@ -30174,10 +31318,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // the strip that swaps between the new and the old page (Leagues and Games share it)
   function lgpSwap(main, id, f, now, name, txt) {
     let el = document.getElementById(id);
-    if (now) pgtTried(f); else if (!pgtLive()) { el?.remove(); return null; }   // the old page only offers the new one during the trial
     if (!el || el.parentNode !== main) { el?.remove(); el = document.createElement("div"); el.id = id; el.className = "sbx-lgo"; main.appendChild(el);
-      el.addEventListener("click", (e) => { if (e.target.closest("[data-pgtopen]")) { pgtPicker(); return; } const b = e.target.closest("[data-lgsw]"); if (!b) return; const [ff, v] = b.dataset.lgsw.split(":"); mysSet(ff, v === "1"); window.scrollTo({ top: 0 }); gamesSections(); mountGamesDue(); }); }
-    const h = "<span>" + txt + '</span><button type="button" data-lgsw="' + f + ":" + (now ? "0" : "1") + '">⇄ ' + name + "</button>" + (pgtLive() ? '<button type="button" data-pgtopen="1">🗳 ' + (pgtGet()[f] ? "Change my vote" : "Vote on this page") + "</button>" : "");
+      el.addEventListener("click", (e) => { const b = e.target.closest("[data-lgsw]"); if (!b) return; const [ff, v] = b.dataset.lgsw.split(":"); mysSet(ff, v === "1"); window.scrollTo({ top: 0 }); gamesSections(); mountGamesDue(); }); }
+    const h = "<span>" + txt + '</span><button type="button" data-lgsw="' + f + ":" + (now ? "0" : "1") + '">⇄ ' + name + "</button>";
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
     return el;
   }
@@ -30362,7 +31505,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       return cell("Team TP · " + (hrs <= 0.05 ? "full" : hrs < 1 ? "full in <1h" : "full in ≈" + Math.round(hrs) + "h"), n(Math.round(P.team_tp)) + " / " + n(mx) + '<u><s style="width:' + pc + '%"></s></u>', "Training potential left, and when every man is full again", "tp5-tp"); }
     if (x === "links") return '<div class="tp5-cl tp5-ln"><span>Kit shortcuts</span><a href="#/tickets">Tickets</a> <a href="#/hill">The Hill</a> <a href="#/tourneys">Tournaments</a> <a href="#/chat">Chat</a></div>';
     if (x === "skill") { const S = [["pitch_skill", "Pitch"], ["catch_skill", "Catch"], ["pass_power", "Throw"], ["run_speed", "Run"], ["swing_skill", "Bat Skill"], ["swing_power", "Bat Power"], ["contact_odds", "Contact"]], M = tp5Men(P), rn = tp5Rn(P); if (!M.some((m) => m.pitch_skill != null)) return "";
-      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + rn(m) + esc(m.name || "") + "</td>" + S.map((k) => "<td>" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
+      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + rn(m) + esc(m.name || "") + "</td>" + S.map((k, i) => "<td" + lnfA(m.player_id, i, m[k[0]]) + ">" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
     return "";
   }
   const tp5Spot = (k, id, P, Y) => y05Spot("team", k, Y, (x) => tp5Feat(x, id, P));
@@ -31676,7 +32819,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     const b = S.b[String(m.pid)] || m.s;
     return '<div class="sbx-sth-man"><div class="sbx-sth-mh"><b>' + esc(m.name || "") + '</b><span><u style="--p:' + Math.max(0, Math.min(100, Math.round(m.tp))) + '"></u>' + Math.round(m.tp) + " TP</span></div>" +
       '<div class="sbx-sth-tl">' + m.s.map((v, j) => { const g = Math.round(((+v || 0) - (+b[j] || 0)) * 10) / 10;
-        return '<div title="' + LABH_NM[j] + '"><small>' + LABH_NM[j] + '</small><strong style="color:' + dtKcol(+v || 0) + '">' + labF(v) + "</strong><em" + (g < 0 ? ' class="dn"' : "") + ">" + (g ? (g > 0 ? "+" : "−") + labF(Math.abs(g)) : "") + "</em></div>"; }).join("") + "</div></div>";
+        return "<div" + lnfA(m.pid, j, v, LABH_NM[j]) + '><small>' + LABH_NM[j] + '</small><strong style="color:' + dtKcol(+v || 0) + '">' + labF(v) + "</strong><em" + (g < 0 ? ' class="dn"' : "") + ">" + (g ? (g > 0 ? "+" : "−") + labF(Math.abs(g)) : "") + "</em></div>"; }).join("") + "</div></div>";
   }
   function mountStHdr() {
     let h = document.getElementById("sbx-sthdr");
@@ -32354,7 +33497,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["easyw", "sbx-easyw"], ["ballcam", "sbx-bcam-on"], ["ezchips", "sbx-ezchips"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"], ["sclpark", "sbx-sclpark"], ["livepark", "sbx-livepark"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);
-      safe(mountUniw); safe(mountStarLvl); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
+      safe(mountUniw); safe(mountStarLvl); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
@@ -34600,6 +35743,8 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
       for (let j = 0; j < 7; j++) { const d = (+y[j] || 0) - (+x[j] || 0); if (d > 0) G[id][j] += d; else L[id][j] += d; } }
     return { G, L, from: pts[0].at, thin: pts[0].at > start + .25 * days * 864e5 };
   }
+  // 🧬 the tag kit.js reads for its learn and forget hover (the kit switch sets html data-sbx-lnf); more = the tile's own hover text, kept as its last line
+  const lnfT = (pid, j, v, more) => document.documentElement.dataset.sbxLnf === "1" ? ` data-sbxlf="${pid}:${j}:${v}"${more ? ` data-sbxlfx="${dsbEsc(more)}"` : ""} title=""` : "";
   function dsbTable(t, R, kind) {
     const act = t.men[t.active], rg = kind === "skill" ? null : dsbRange(kind), X = rg && rg[2] ? dsbHist(t, R, rg[2]) : null;
     const chg = new Map(R.map((r) => { const v = X ? X[kind === "gain" ? "G" : "L"][r.m.pid] : r.d.map((d) => kind === "gain" ? Math.max(0, d) : Math.min(0, d)); return [r, v.concat(v.reduce((a, d) => a + d, 0))]; }));   // [7] = his total
@@ -34612,7 +35757,7 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     const head = `<div class="sbx-dsb-r sbx-dsb-h"><span class="sbx-dsb-nm" data-sbxs="">#&nbsp;Man</span>${DSB_SK.map((h, j) => `<span class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</span>`).join("")}${X ? `<span class="${sk === 7 ? "sbx-on" : ""}" data-sbxs="7" title="Sort by total">Total</span>` : `<span>${kind === "skill" ? "TP" : "TP used"}</span>`}</div>`;
     const row = (r) => `<div data-sbxi="${r.i}" class="sbx-dsb-r${r.m === act ? " sbx-act" : ""}" title="Pick ${dsbEsc(r.name)}"><span class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</span>` +
       r.s.map((v, j) => { const d = kind === "skill" ? r.d[j] : chg.get(r)[j];
-        if (kind === "skill") return `<span style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
+        if (kind === "skill") return `<span${lnfT(r.m.pid, j, v)} style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
         if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
         return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
       (X ? `<span class="sbx-dsb-${chg.get(r)[7] ? (kind === "gain" ? "up" : "dn") : "z"}">${chg.get(r)[7] ? (kind === "gain" ? "+" : "") + chg.get(r)[7] : "·"}</span>` : `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span>`) + "</div>";
@@ -34652,7 +35797,7 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
       tn("on target", pc(skl)), tn("last 10", pw && pw.length ? `${av(pw.map((p) => p.ft))} ft · HR ${hr}/${pw.length}` : "–"), tn("contact", pc(ct))];
     const tpL = Math.round(+t.srv.fitLeft(pid) || 0), up = r.d.reduce((a, v) => a + Math.max(0, v), 0), dn = r.d.reduce((a, v) => a + Math.min(0, v), 0);
     return `<div class="sbx-dsb-mc"><div class="sbx-dsb-ml"><div class="sbx-dsb-hd" title="${dsbEsc(r.name)} · mood ${r.mood}"><b>${dsbEsc(r.name)}</b><span>#${r.n} · ${dsbEsc(r.pos)}${r.m.lefty ? " · L" : ""}</span><span style="margin-left:auto" title="${r.tpUsed} TP used since DT opened">Today <i class="sbx-dsb-up" style="font-style:normal;font-weight:800">+${up}</i>${dn ? ` <i class="sbx-dsb-dn" style="font-style:normal;font-weight:800">${dn}</i>` : ""}</span></div>` +
-      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" title="${DSB_SKN[j]} ${v}${tip[j] ? " · " + tip[j] : ""}"><span>${DSB_SKM[j]}</span><b${v > 99 ? ' class="sbx-dsb-100"' : ""}>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
+      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" ${lnfT(pid, j, v, tip[j]) || `title="${DSB_SKN[j]} ${v}${tip[j] ? " · " + tip[j] : ""}"`}><span>${DSB_SKM[j]}</span><b${v > 99 ? ' class="sbx-dsb-100"' : ""}>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
       "</div>" +
       `<div class="sbx-dsb-ring" style="--p:${Math.max(0, Math.min(100, r.tp))}" title="${tpL} TP left (${r.tp}%)"><div><b>${tpL}</b><span>TP left</span></div></div></div>`;
   }

@@ -158,7 +158,7 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
   // ---- the lines ------------------------------------------------------------------------------------------------------
   // Each card = one question with its picks. Two-sided lines (matchups, charges, YES/NO) share a card.
   function cards() {
-    var opts = (B && B.betOpts) || [], out = {}, seen = {};
+    var shut = SIMGO.some(function (t) { return t <= Date.now() && t > Date.parse(B && B.updated); }), opts = ((B && B.betOpts) || []).filter(function (l) { return !shut || !/^🤖 SIM CUP/.test(l); }), out = {}, seen = {};
     SECS.forEach(function (s) { out[s.k] = []; });
     opts.forEach(function (l) {
       if (seen[l]) return; seen[l] = 1;
@@ -187,7 +187,8 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
     var now = Date.now(); (d.games || []).forEach(function (g) { var k = g.a.s + ' @ ' + g.h.s, was = SCLG[k]; if (g.c > now && (!was || g.o < was.o)) SCLG[k] = g; }); if (B) draw(); }).catch(function () { });
   fetch('../../featured/scl-schools.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { Object.keys(d).forEach(function (k) { if (d[k] && /^#[0-9a-f]{6}$/i.test(d[k].bg)) SCHC[d[k].n] = d[k]; }); if (B) draw(); }).catch(function () { });
   // 🤖 When the Sim Cup starts, from the bot (the organizer can move it). The board works without it.
-  var SIMAT = 0; fetch('https://smallball-bot.bamafan425.workers.dev/simcup').then(function (r) { return r.json(); }).then(function (d) { SIMAT = (d.nights || []).concat(d.at || 0).map(Number).sort().filter(function (t) { return t > Date.now(); })[0] || 0; if (B) draw(); }).catch(function () { });
+  // A night that started after the board was last saved: its bets are closed already, so they aren't shown.
+  var SIMAT = 0, SIMGO = []; fetch('https://smallball-bot.bamafan425.workers.dev/simcup').then(function (r) { return r.json(); }).then(function (d) { SIMGO = (d.nights || []).concat(d.at || 0).map(Number).sort(); SIMAT = SIMGO.filter(function (t) { return t > Date.now(); })[0] || 0; if (B) draw(); }).catch(function () { });
   function boardTotals() { var c = cards(), t = {}; SECS.forEach(function (s) { t[s.k] = c[s.k].reduce(function (a, x) { return a + x.picks.length; }, 0); }); return { c: c, t: t }; }
   function bank() { return MY ? MY.bank - PEND.reduce(function (a, x) { return a + (x.free ? 0 : x.stake); }, 0) : null; }
   function cap() {
@@ -334,5 +335,5 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
     .catch(function () { $('rules').textContent = 'Couldn\'t load the board. Try again in a minute.'; });
 })();
 </script>
-<script src="../../assets/sitebar.js?v=20261228o" defer></script>
+<script src="../../assets/sitebar.js?v=20270101b" defer></script>
 </body></html>

@@ -64,6 +64,17 @@ const reads = (p) => p.evaluate(() => {
   return { bad: [...new Set(bad)].slice(0, 12), off: [...new Set(off)].slice(0, 8) };
 });
 const NM = ed || "computer", tabs = async (p, tag, list) => { for (const t of list) { if (t && !(await press(p, `#sbx-gsec [data-gsec="${t}"]`))) { ok(false, `${tag}: tab ${t} is there`); continue; } await zz(800); const r = await reads(p); ok(!r.bad.length, `${NM} ${tag} ${t || "first"}: every line reads`, r.bad); ok(!r.off.length, `${NM} ${tag} ${t || "first"}: nothing off the side`, r.off); await p.shot(tag + (t ? "-" + t : "")); } };
+// 🌟 the star league button: the club's own rating, opens that list with the club lit up
+const inSight = async (p, tag) => { if (arg("phone")) return; const hid = await p.evaluate(() => { const B = document.getElementById("sbx-gsec").getBoundingClientRect(); return [...document.querySelectorAll("#sbx-gsec button")].filter((b) => b.getBoundingClientRect().right > B.right + 1).map((b) => b.textContent); }); ok(!hid.length, `${NM} ${tag}: every tab is in sight`, hid); };
+const star = async (p, tag) => {
+  const q = (f, a) => p.evaluate(f, a), b = await q(() => { const e = document.querySelectorAll("#sbx-gsec [data-gstar]"); return [e.length, e[0] && e[0].textContent, e[0] && e[0].previousElementSibling.dataset.gsec]; });
+  ok(b[0] === 1 && b[1].includes(ME.star10 + "★") && b[2] === "pro", `${NM} ${tag}: one star league button, for your club's stars`, b);
+  await inSight(p, tag);
+  await press(p, "#sbx-gsec [data-gstar]"); await zz(2500); ok(await q(([t, id]) => location.hash === "#/y05/star" + t && !!document.querySelector("#sbx-y05p tbody tr"), [ME.star10, ME.team_id]), `${NM} ${tag}: it opens that star league`);
+  const has = (SR[String(ME.star10)] || {}).rows?.some((r) => r.team_id === ME.team_id); if (has) ok(await q((id) => !!document.querySelector(`#sbx-y05p tr.y5-me a[href="#/team/${id}"]`), ME.team_id), `${NM} ${tag}: your club is lit up`);
+  await q(() => { location.hash = "#/games"; }); await p.waitForSelector("main .gp-acts", { state: "attached" }); await zz(2000);
+  if (await q((id) => { const w = document.getElementById("who-team"); if (!w || ![...w.options].some((o) => o.value === String(id))) return false; w.value = String(id); w.dispatchEvent(new Event("change", { bubbles: true })); return true; }, TWO.team_id)) { await zz(2500); ok(await q((t) => (document.querySelector("#sbx-gsec [data-gstar]") || {}).textContent?.includes(t + "★"), TWO.star10), `${NM} ${tag}: it follows the club you're playing as`); await q((id) => { const w = document.getElementById("who-team"); w.value = String(id); w.dispatchEvent(new Event("change", { bubbles: true })); }, ME.team_id); await zz(1500); } else ok(false, "club picker not found");
+};
 async function day() {
   const { ctx, p } = await open(), q = (f, a) => p.evaluate(f, a);
   ok(await on(p), "on by itself with the 2005 look"); ok(await q(() => /Welcome to the Games/.test(document.querySelector("#sbx-g5h h1").textContent)), "2005 title");
@@ -71,6 +82,7 @@ async function day() {
   ok(await q(() => /BigLeague/.test(document.querySelector("#sbx-g5n").textContent) && /#\d+/.test(document.querySelector("#sbx-g5n").textContent)), "where your club stands");
   ok(await q((n) => { const t = document.querySelectorAll("#sbx-g5s tr").length; return n ? !t : t === 11; }, !!arg("phone")), "BigLeague top 10 (not on phones)");
   await tabs(p, "day", ["", "pro", "all", "lg", "ex", "big"].filter((t) => t !== "big"));
+  await star(p, "the tabs");
   await press(p, "#sbx-gsec [data-gsec]"); await zz(500);
   ok(await q(() => ["quick", "big", "ex"].every((c) => { const b = document.querySelector("main .gp-acts .gp-act." + c); return b && b.offsetParent && !b.disabled; }) && document.querySelectorAll("main .gp-acts .gp-act").length === 4), "SmallBall's own four buttons are there");
   ok(await q(() => { const b = document.querySelector("main .gp-acts .gp-act.quick").getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, Math.min(b.top + 12, innerHeight - 5)); return b.top > innerHeight || !!(e && e.closest(".gp-act.quick")); }), "nothing sits on top of Play");
@@ -81,7 +93,7 @@ async function day() {
   await p.fill("#g-q", "the"); await zz(1500); ok(await q(() => { const r = [...document.querySelectorAll("main .gp-find [data-play]")]; return r.length > 0; }) && (await on(p)), "searching a club still works");
   if (!arg("phone")) { await q(() => document.querySelector("#sbx-g5s [data-y5sort]").click()); await zz(300); ok(await q(() => document.querySelectorAll("#sbx-g5s tr").length === 11), "the table sorts"); }
   ok(await q(() => { const f = JSON.parse(localStorage.getItem("sbx-features") || "{}"); return f.newgm === undefined && !localStorage.getItem("sbx-pgt"); }), "the Games page vote and pick are untouched");
-  await press(p, "#sbx-g5h [data-g5off]"); await zz(500); ok(!(await on(p)) && (await q(() => !document.querySelector("#sbx-g5h, #sbx-g5n, #sbx-g5s, #sbx-g5p") && !!document.querySelector("#sbx-g5back button"))), "↩ Today's layout puts it all back"); await p.shot("today");
+  await press(p, "#sbx-g5h [data-g5off]"); await zz(500); ok(!(await on(p)) && (await q(() => !document.querySelector("#sbx-g5h, #sbx-g5n, #sbx-g5s, #sbx-g5p") && !!document.querySelector("#sbx-g5back button"))), "↩ Today's layout puts it all back"); await inSight(p, "today's layout"); await p.shot("today");
   await p.reload(); await p.waitForSelector("main .gp-acts", { state: "attached" }); await zz(2500); ok(!(await on(p)), "and it stays that way after a reload");
   await press(p, "#sbx-g5back button"); await zz(500); ok((await on(p)) && (await q(() => !document.querySelector("#sbx-g5back"))), "🕰️ 2005 version brings it back");
   await q(() => { location.hash = "#/library"; }); await zz(1500); ok(!(await on(p)) && (await q(() => !document.querySelector("#sbx-g5h"))), "gone on other pages"); await q(() => { location.hash = "#/games"; }); await zz(2500); ok(await on(p), "and back on the Games page");
@@ -89,7 +101,7 @@ async function day() {
 }
 async function fresh() {
   const { ctx, p } = await open({ feat: { newgm: true } }), q = (f, a) => p.evaluate(f, a);
-  ok((await on(p)) && (await q(() => document.documentElement.classList.contains("sbx-gnew"))), "New Games page is dressed too"); await tabs(p, "new", ["", "pro", "hist", "lg", "tour", "all"]);
+  ok((await on(p)) && (await q(() => document.documentElement.classList.contains("sbx-gnew"))), "New Games page is dressed too"); await tabs(p, "new", ["", "pro", "hist", "lg", "tour", "all"]); await star(p, "new page");
   await press(p, '#sbx-gsec [data-gsec="hist"]'); await zz(900); ok(await q(() => /Evil <b>x<\/b>/.test(document.querySelector("#sbx-ghist").textContent) && !document.querySelector("#sbx-ghist b b")), "a club name can't add HTML");
   ok(await q(() => !!document.querySelector(".sbx-lgo")), "the old/new switch is still there"); await ctx.close();
 }

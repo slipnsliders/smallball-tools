@@ -77,7 +77,7 @@ button:disabled{cursor:progress}
 .wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 .wall li{border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;text-align:center;background:linear-gradient(#1a2f5e,#12234a);border:1px solid #3a5390;animation:pop .45s backwards}
 .wall li>span{font-weight:700;font-size:14px;line-height:1.15;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wall li small{color:var(--muted);font-size:14px;line-height:1}
-.wall .em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--cond);color:#fff;background:center/contain no-repeat;flex:none}
+.wall li .own{color:var(--ink);overflow-wrap:anywhere}.wall .em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--cond);color:#fff;background:center/contain no-repeat;flex:none}
 .wall .me{border:2px solid var(--ok)}.wall .me small{color:var(--ok);font-weight:700}
 /* 👑 legends: a retired club waits for the Elite champion */
 .wall .lg{position:relative;border:3px solid #ffd45e;background:linear-gradient(#5a4312,#2a1e06);box-shadow:0 0 0 2px #7a5410,0 0 16px rgba(255,212,94,.45)}.wall .lg small{color:#ffe9a3}.wall .lg em{font:800 14px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#1b1400;background:linear-gradient(#ffe9a3,#e0a92a);border-radius:4px;padding:3px 7px}
@@ -129,11 +129,12 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 @media(max-width:800px){.dash .set{margin:0 -16px;border:0;border-radius:0}.dash{margin-top:0}.when,.news,.calls,.tweak{grid-template-columns:minmax(0,1fr)}.rd{columns:1}.ballad{background:linear-gradient(rgba(11,20,40,.1),rgba(11,20,40,.55) 90px,#0b1428 200px),url(manager/img/ballpark.webp) 50% 0/auto 220px no-repeat #0b1428}.ballad>div{padding:130px 18px 20px}.call p{min-height:0}}
 @media(max-width:560px){#home .links{grid-template-columns:1fr}.two .big{flex:1 1 100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
-</style><script src="../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</style><script src="../assets/sitebar.js?v=20270101b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
-<script src="nav.js?v=2"></script>
+<script src="nav.js?v=4"></script><script src="bracket.js?v=4"></script><script src="box.js?v=5"></script>
 <main class="wrap">
 <div class="view" id="home">
+<section id="now" hidden></section>
 <div class="dash">
 <header class="set"><div class="stage">
 <div class="tv"><video id="clip" src="img/clip.mp4" poster="img/poster.webp" muted loop playsinline autoplay aria-label="Plays from a practice game: a home run into the sea and a dugout celebrating"></video><span class="tag">Simulated</span><button type="button" class="pp" id="b-pp" aria-label="Pause the video">❚❚</button></div>
@@ -160,7 +161,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <li><b>Win real tickets</b>The top 4 in every regular bracket get a prize. Win Elite and it's a Stadium ticket.</li>
 </ol><div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. So train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before the 6 PM ET deadline. Tired players are fine: every club starts the Sim Cup fully rested.</p></div></section>
 <section class="links">
-<a href="follow/"><b>📍 Follow my team</b>Who's next, every game so far, and the bracket with your clubs marked.</a>
+<a href="bracket/"><b>🏆 Brackets</b>All the brackets with scores, filled in as games air.</a>
+<a href="follow/"><b>📍 Follow my team</b>Who's next and every game so far, for just your clubs.</a>
 <a href="#rules"><b>🎟 Prizes and rules</b><span id="tix2">16</span> real tickets every weekend, and how the brackets work.</a>
 <a href="#mo"><b>⚾ Mo Mode</b>12 innings, a new pitcher every inning. <span id="mo-t2">From January 8.</span></a>
 <a href="parks/"><b>🏟 Pitch a stadium</b>Dream up a new ballpark for the Sim Cup.</a>
@@ -224,7 +226,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div><b>Pitch types</b>Fastballs, changeups and curves. Better hitters read them sooner.</div>
 <div><b>Smarter fielders</b>The infield comes in to cut off a run, and the outfield drops back to protect a lead.</div>
 <div><b>Matchups and walks</b>Lefty against righty counts for more, and a big bat can get walked on purpose.</div>
-</div><p class="muted">Want the numbers? <a href="#rundown">Read the full rundown</a>.</p></section>
+</div><p class="muted">Want to see it? <a href="play/">Try a game</a> with your own club. Want the numbers? <a href="#rundown">Read the full rundown</a>.</p></section>
 <section><h2>What your club does if you change nothing</h2>
 <p>Every club starts on the standard plan, so you never have to touch this. The gold button is the standard. Tap any other to see what it does. Nothing is saved here: you set your own clubs in the Manager.</p>
 <div class="calls" id="calls"></div></section>
@@ -429,7 +431,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock(); dash(); var bon = S.n >= 2; $('bl-t').textContent = bon ? 'Every weekend' : 'Starts January 8'; $('b-from').textContent = bon ? 'Every weekend now' : 'From January 8'; $('tix2').textContent = $('tix').textContent; $('mo-t2').textContent = !S.mo || moOn(S) ? 'Every weekend.' : 'From ' + moDay() + '.';
     function li(x, k) {
       var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
-      return '<li' + (me ? ' class="me"' : x.lg ? ' class="lg"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + (x.lg ? '<em>This week\'s legend</em>' : '') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : x.lg ? '<br>' + esc(x.lg) : '') + '</small>' + '</li>';
+      return '<li' + (me ? ' class="me"' : x.lg ? ' class="lg"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + (x.lg ? '<em>This week\'s legend</em>' : '') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + (x.lg ? '' : SimBracket.by(x.id)) + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : x.lg ? '<br>' + esc(x.lg) : '') + '</small>' + '</li>';
     }
   }
   // what the desk says: sign-ups close in, first pitch in, live now, next night in, over
@@ -528,6 +530,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     $('plans').innerHTML = Object.keys(P1).map(function (k) { var d = C1.filter(function (c) { return P1[k][1][c[0]] !== D1[c[0]]; }).map(function (c) { return c[1] + ': ' + o(c, P1[k][1][c[0]])[1].toLowerCase(); }); return '<div class="idea"><b>' + P1[k][0] + '</b>' + (d.length ? d.join('. ') + '. The rest stays standard.' : 'The gold buttons above. A bit of everything.') + '</div>'; }).join('');
   })();
   document.addEventListener('click', function (e) { var a = e.target.closest('[data-gp]'); if (a) try { sessionStorage.setItem('sbx-sim-mgr', JSON.stringify({ c: a.getAttribute('data-gp'), t: 'plan' })); } catch (x) { } });   // the Manager opens on that club
+  window.addEventListener('simowners', function () { if (S) draw(); });
   setInterval(clock, 1000);
   // the total and the lists keep up by themselves, once a minute while you look (not right after a change of yours: storage's list lags a little)
   setInterval(function () {
@@ -544,4 +547,5 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   if (ME) mine();
 })();
 </script>
+<script>SimBracket.board(document.getElementById('now'), { home: true, root: '' });</script>
 </body></html>

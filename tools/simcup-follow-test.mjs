@@ -2,7 +2,7 @@
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { createRequire } from "node:module";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), shots = (process.argv.find((a) => a.startsWith("--shots=")) || "").slice(8);
 let fail = 0; const ok = (c, n, x) => { console.log((c ? "  ok   " : "  FAIL ") + n + (c || x === undefined ? "" : "  " + JSON.stringify(x))); if (!c) fail++; };
-const page = fs.readFileSync(path.join(root, "docs/simcup/follow/index.html"), "utf8"), shape = new Function(page.slice(page.indexOf("function shape("), page.indexOf("var SH = {}")) + ";return shape")();
+const win = {}; new Function("window", "document", fs.readFileSync(path.join(root, "docs/simcup/bracket.js"), "utf8"))(win); const shape = win.SimBracket.shape;
 const H = 36e5, now = Date.now(), nights = [now - 26 * H, now - 2 * H, now + 22 * H];
 let F = { ok: true, n: 1, cups: 1, off: false, nights, res: null, in: [], games: [] }, U = { ok: true, n: 1, close: now + 4 * H, in: [], next: null };
 const require = createRequire(import.meta.url); let pw;
