@@ -56,6 +56,12 @@ test("sign-up: soccer numbers only, one club per owner, typos can be fixed befor
   assert.equal(W.join("Cy", 1011, { [W.G.K.Q.CLUB]: "=1+1", [W.G.K.Q.DISCORD_ID]: "123456789012345678" }), ""); assert.equal(W.rows("Players")[1].Club, "=1+1"); assert.equal(W.rows("Players")[1].DiscordID, "123456789012345678");
   assert.match(W.charge("Al", W.TOP), /opens/); assert.equal(W.board().phase, "signup"); assert.equal(W.board().signups.length, 2);
 });
+test("the season is announced once, right after the first real sign-up, and a rehearsal doesn't use it up", () => {
+  const W = world(), said = () => W.rows("Posts").filter((p) => /IS COMING/.test(p.Text)); W.join("A", 1000); W.join("B", 1001); assert.equal(said().length, 1); assert.equal(said()[0].Status, "Preview"); W.G.clear_();
+  W.cfg("LIVE", "TRUE"); W.cfg("DISCORD_WEBHOOK_URL", "https://hook.test/main"); W.join("A", 1000); W.join("B", 1001); W.join("A", 1002); assert.equal(said().length, 1); assert.match(W.sent[1].content, /IS COMING[^]*forms\.test\/cup[^]*Blind draw:\*\* <t:1799636400:f> \(<t:1799636400:R>\)[^]*Charges open:\*\* <t:1799650800:f>[^]*2 up: win by 2/);
+  const X = world(); X.join("A", 1000); X.cfg("LIVE", "TRUE"); X.join("B", 1001); X.join("C", 1002); assert.equal(X.rows("Posts").filter((p) => /IS COMING/.test(p.Text)).length, 2, "rehearsal one, then the real one"); X.run(X.G.draw_); X.join("D", 1003); assert.equal(X.rows("Posts").filter((p) => /IS COMING/.test(p.Text)).length, 2);
+  const late = world(); late.at("2027-01-12T00:00:00Z"); late.join("A", 1000); assert.doesNotMatch(late.last(), /Blind draw|Charges open/);
+});
 test("blind draw: everyone once, old Football clubs at the bottom, one draw only, late sign-ups last", () => {
   const firsts = new Set();
   for (let i = 0; i < 12; i++) { const W = world(), Y = { [W.G.K.Q.RETURNING]: "Yes" }; W.join("Old", 1000, Y); for (const x of ["A", "B", "C"]) W.join(x, 1001 + x.charCodeAt(0)); W.run(W.G.draw_); const o = W.order().split(" "); firsts.add(o[0]); assert.equal(o[3], "Old"); assert.equal(W.ranks(), "1,2,3,4");

@@ -40,6 +40,6 @@ the two clubs after the charge counts.
 2. 🏆 Keep the Cup → **Set up the tabs and form**. **Try it with a real match** makes a pretend charge between two real clubs; play it and the Results tab fills in. The Posts tab shows what Discord would have got.
 3. Put the soccer channel's webhook in Config and connect the website board.
 4. 🏆 menu → **Clear the rehearsal**, then set `LIVE` to TRUE. From here posts are real.
-5. Sign-ups, then **Do the blind draw**.
+5. The first sign-up posts the season announcement by itself (`announce_`; draw time = Config `DRAW_TIME`). Collect sign-ups, then **Do the blind draw**.
 6. On the site: take the `noindex` line out of `docs/cup/index.html`, add the page to `docs/assets/menus.json`, add a line to
    `RELEASE_NOTES.md`, and add the `Keep the Cup board update` commits to the data-commit list in `CLAUDE.md`.
