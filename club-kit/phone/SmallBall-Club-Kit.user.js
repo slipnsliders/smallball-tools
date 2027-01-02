@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.479.0
+// @version      1.479.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -4032,7 +4032,9 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
     x.lineJoin = "round";
     // what each station trains, always under its name (Benton, Jan 2: "We need to list what each one trains plainly somewhere so folks always know"). Never under 11px on the screen when it is painted, phones too
-    const px = Math.max(11.5, 11 * i / g.k) * s, skills = (l, [qx, qy], tall) => { const t = l.map((k) => SAYS[k]), rows = tall ? t : t.length > 2 ? [t.slice(0, 2).join(" · "), t.slice(2).join(" · ")] : [t.join(" · ")]; x.font = `700 ${px}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = px * .3; x.strokeStyle = "rgba(0,0,0,.7)"; x.fillStyle = "#ffe9a8"; rows.forEach((w, n) => { x.strokeText(w, qx, qy + n * px * 1.2); x.fillText(w, qx, qy + n * px * 1.2); }); };
+    // on a sheet of their own, laid on the grass a little see-through (Benton, Jan 2: "The skill labels for ST+ zones could be slightly transparent")
+    const sheet = document.createElement("canvas"); sheet.width = w; sheet.height = h; const v = sheet.getContext("2d"); v.lineJoin = "round";
+    const px = Math.max(11.5, 11 * i / g.k) * s, skills = (l, [qx, qy], tall) => { const t = l.map((k) => SAYS[k]), rows = tall ? t : t.length > 2 ? [t.slice(0, 2).join(" · "), t.slice(2).join(" · ")] : [t.join(" · ")]; v.font = `700 ${px}px Barlow,system-ui,sans-serif`; v.textAlign = "center"; v.textBaseline = "middle"; v.lineWidth = px * .3; v.strokeStyle = "rgba(0,0,0,.7)"; v.fillStyle = "#ffe9a8"; rows.forEach((w, n) => { v.strokeText(w, qx, qy + n * px * 1.2); v.fillText(w, qx, qy + n * px * 1.2); }); };
     for (const [n, z] of def().at.entries()) {
       const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : z.sq ? [[z.x - z.r, z.y - z.r], [z.x + z.r, z.y - z.r], [z.x + z.r, z.y + z.r], [z.x - z.r, z.y + z.r]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
       x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
@@ -4043,6 +4045,7 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     }
     { const q = [[-51.5, -9.6], [GOALX, -9.6], [GOALX, 9.6], [-51.5, 9.6]].map((p) => pt(...p)); x.beginPath(); q.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fillStyle = "rgba(255,164,92,.2)"; x.fill(); x.strokeStyle = GOAL; x.lineWidth = 3 * s; x.stroke();
       const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${Math.max(12 * s, px)}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); skills(KEEP, pt((GOALX - 51.5) / 2, -3.6), 1); }
+    x.globalAlpha = .7; x.drawImage(sheet, 0, 0); x.globalAlpha = 1; sheet.width = sheet.height = 0;
     art = { g, was: src, paint: c }; g.painting = c;
   }
 
@@ -5453,7 +5456,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.479.0";   // filled in by the build
+  const KIT_VERSION = "1.479.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -9766,6 +9769,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.479.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["📍 <b>Skill names on the ST++ field are slightly see-through</b> (soccer), so the grass shows through."] },
     { v: "1.479.0", d: "Jan 2", items: ["📈 <b>Skill per 100 TP, in baseball and soccer.</b> Your training report shows it for the session and for each man. The 📜 Training log has a new trend with every day, this week against last week, and each man.", "⭐ <b>Really good sessions get a star, unusually low ones a 🚩.</b> Each is measured against your club's own usual: its last 12 sessions of 50 TP or more, once there are five.", "📋 <b>Every training report is kept in one table</b> in the Training log. Press a session to open its report, or download them all as a spreadsheet file (CSV), by session or man by man.", "⚽ Soccer starts its table and trend with your next training, because SmallBall keeps no history of it."], mob: ["📈 <b>Skill per 100 TP.</b> Your training report shows it for the session and for each man. The 📜 Training log has a new trend with every day, this week against last week, and each man.", "⭐ <b>Really good sessions get a star, unusually low ones a 🚩.</b> Each is measured against your club's own usual: its last 12 sessions of 50 TP or more, once there are five.", "📋 <b>Every training report is kept in one table</b> in the Training log. Press a session to open its report, or download them all as a spreadsheet file (CSV), by session or man by man."] },
     { v: "1.478.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>Every ST++ station says what it trains</b> (soccer). The skills are painted under its name on the field, and on phones the Stations tab lists them too."] },
     { v: "1.477.0", d: "Jan 2", sw: ["clans"], items: ["🛡️ <b>Clan tags on soccer clubs.</b> If an owner is in a clan, the tag now sits next to the soccer club's name too, and opens the clan's page. It's the same clan as in baseball, so there's nothing to join again.", "🧰 <b>My Clan is in the 🧰 menu</b> on every soccer page."] },
