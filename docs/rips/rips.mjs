@@ -2,8 +2,8 @@
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=23";
 import { mount } from "../cards/talk.mjs?v=8";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { auto } from "../cards/shine.mjs?v=1";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=15";
+import { auto } from "../cards/shine.mjs?v=2";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=16";
 import { badge } from "../cards/todo.mjs?v=5";
 import { RELAY, ripFeed, tradeFeed, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=21";
 auto();   // ✨ rare cards wear their foil

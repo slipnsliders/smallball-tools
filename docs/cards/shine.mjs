@@ -25,10 +25,11 @@ function rule(cc, f) { const root = cc.getRootNode(), at = root.head || root; le
 // ---------- tilt ----------
 const S = new WeakMap(), MAX = 15;   // degrees
 function put(cc, x, y, turn) { const c = cc.style; c.setProperty("--mx", x.toFixed(3)); c.setProperty("--my", y.toFixed(3)); if (turn) { c.setProperty("--ry", ((x - .5) * 2 * MAX).toFixed(2) + "deg"); c.setProperty("--rx", ((.5 - y) * 2 * MAX).toFixed(2) + "deg"); } }
-function run(cc) { const s = S.get(cc); if (!s || s.on) return; s.on = true;
+function run(cc) { const s = S.get(cc); if (!s || s.on) return; s.on = true; let was = 0;
   const step = (t) => { if (!cc.isConnected) { s.on = false; return; }
     if (s.show) { const k = (t - s.show) / 3200; if (k >= 1) { s.show = 0; s.last = performance.now(); s.tx = s.ty = .5; } else { const a = k * Math.PI * 4, f = Math.sin(k * Math.PI); s.tx = .5 + Math.sin(a) * .46 * f; s.ty = .5 - Math.cos(a) * .3 * f; } }
-    s.x += (s.tx - s.x) * .16; s.y += (s.ty - s.y) * .16; put(cc, s.x, s.y, true);
+    const go = 1 - Math.pow(.84, was ? Math.min(t - was, 250) / 16.7 : 1); was = t; s.x += (s.tx - s.x) * go; s.y += (s.ty - s.y) * go;   // by the clock, not by the frame, so a slow phone keeps up with the finger
+    put(cc, s.x, s.y, true);
     if (s.show || Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) > .002) requestAnimationFrame(step); else s.on = false; };
   requestAnimationFrame(step); }
 const mk = (c) => { const i = document.createElement("i"); i.className = c; i.setAttribute("aria-hidden", "true"); return i; };
