@@ -4,7 +4,7 @@ import { waiting } from "./waiting.mjs?v=10";
 import { RELAY as TRADE, moves, withTrades } from "./trades.mjs?v=4";
 import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=21";
 import { build, top, goalClubs } from "./collect.mjs?v=5";
-import { auto } from "./shine.mjs?v=1";
+import { auto } from "./shine.mjs?v=2";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=23";
 const API = "https://smallball-bot.bamafan425.workers.dev", $ = (s, r = document) => r.querySelector(s), KEY = "sbx-alerts-me", you = $("#you");
 const send = (u, body) => fetch(u, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);

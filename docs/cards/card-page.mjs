@@ -3,7 +3,7 @@
 //   openCard(m, { mine, extra })   m = the card. mine: it's in my own binder. extra(el) may add the page's own buttons to el
 // History, reactions and comments come from the trading relay (GET /trade?card=<id>, POST do:'rx', do:'post' t:'say'). Until the relay
 // answers with them those parts stay away and everything else works. #card=<id> on any of these pages opens that card (the share link).
-import { shine, phoneTilt } from "./shine.mjs?v=1";
+import { shine, phoneTilt } from "./shine.mjs?v=2";
 import { foilOf } from "./foils.mjs?v=1";
 import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=23";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
