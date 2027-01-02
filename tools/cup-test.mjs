@@ -26,7 +26,7 @@ function world() {
       formatDate: (d, z, f) => { const p = tz(d, z); return f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
       parseDate: (s, z) => { const m = s.match(/\d+/g).map(Number), g = Date.UTC(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0), p = tz(new Date(g), z); return new D(2 * g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)); } } });
   vm.runInContext(code + "\nthis.K={ACT,Q,TOP_CHOICE};", G);
-  W.G = G; G.setup();
+  W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "";   // form only, unless a test turns the file on
   const { ACT, Q, TOP_CHOICE } = G.K, mailOf = (n) => n.toLowerCase() + "@x.test", rows = (n) => { const [h, ...r] = W.sheets[n].rows; return r.map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
   Object.assign(W, { rows, mailOf, TOP: TOP_CHOICE,
     cfg: (k, v) => { W.sheets.Config.rows.find((r) => r[0] === k)[1] = v; },
@@ -163,7 +163,7 @@ test("a whole random season never breaks the ladder", () => {
 
 // --boards writes the website's two starting files with the real script: the empty board and the made-up sample
 if (process.argv.includes("--boards")) {
-  const out = (f, W) => fs.writeFileSync(path.join(root, "docs/cup", f), JSON.stringify(W.board()) + "\n");
+  const out = (f, W) => (W.cfg("MATCH_FILE", "https://matches.test/"), fs.writeFileSync)(path.join(root, "docs/cup", f), JSON.stringify(W.board()) + "\n");
   out("board.json", world());
   const names = ["OffsideOtis", "Nutmeg", "CornerKicker", "BigBoot", "CleanSheetPete", "Wingback", "StoppageTim", "Sweeper", "LeftPost", "ThrowIn"], W = ladder(names), [, b, c, d, e, , g] = names;
   W.go(9); W.play(d, c, 2, 1); W.play(b, W.TOP, 0, 1); W.go(20); W.play(g, e, 1, 1); W.go(4); W.play(W.spots()[1], W.TOP, 3, 1); W.go(18); W.play(W.spots()[4], W.spots()[2], 2, 0); W.play(W.spots()[8], W.spots()[7], 0, 2); W.go(16); W.tick(); W.play(W.spots()[2], W.TOP, 1, 1); W.go(6); W.tick(); W.charge(W.spots()[1], W.TOP); W.charge(W.spots()[6], W.spots()[4]); W.charge(W.spots()[9], W.spots()[8]); W.report(W.spots()[9], 2, 1);

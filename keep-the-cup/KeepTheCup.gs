@@ -11,8 +11,8 @@
  *
  * A charge is a real SmallBall Soccer match: the challenger opens the other club's page and starts an exhibition (any two clubs)
  * or a BigLeague match (same stars only). It starts at once, nobody has to accept, and the score is told when the showing ends.
- * The first match between the two after the charge is the one that counts. Scores come from the form, and also from a public
- * file of finished matches once Config MATCH_FILE is filled in (found_).
+ * The first match between the two after the charge is the one that counts. Scores come by themselves from a
+ * public file of finished matches (Config MATCH_FILE, found_; Benton, Jan 1: "we need auto reporting"). The form is the backup.
  *
  * How it runs: every form, menu click and 5-minute check loads all tabs into one object (load_), changes it, then saves it
  * (save_). A rejected form throws before the save, so it changes nothing.
@@ -59,7 +59,7 @@ const DEFAULTS = {
   RETURNING_LAST: ['TRUE', 'TRUE = clubs from the old SmallBall Football go to the bottom of the blind draw'],
   MIN_CLUB_NO: [1000, 'Lowest real soccer club number'],
   PLAY_LINK: ['https://play.smallball.com/soccer#/club/', 'A soccer club\'s page: the club number goes on the end'],
-  MATCH_FILE: ['', 'Address of the public file of finished soccer matches. Blank = scores come from the form only. Filled in = charges settle by themselves, and the form is the backup'],
+  MATCH_FILE: ['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/matches.json', 'Public file of finished soccer matches: charges settle from it by themselves, and the form is the backup. Blank = scores come from the form only'],
   MATCH_SHOW_HOURS: [2, 'Only with MATCH_FILE: longest time a match takes to show. A charge is called off once the file has been read this long after its deadline'],
   MATCH_FILE_PATIENCE_HOURS: [6, 'Only with MATCH_FILE: call the charge off this long after its deadline even if the file has stopped updating'],
   DISCORD_WEBHOOK_URL: ['', 'Webhook for the soccer ladder channel. Never the Hill\'s'],
@@ -836,7 +836,7 @@ function buildForm_() {
   const pCharge = form.addPageBreakItem().setTitle(ACT.CHARGE).setHelpText('Charge first, then play: open their club page in SmallBall Soccer and press Play an exhibition (a BigLeague match counts too, if you have the same stars). It starts right away. The first match between you after the charge is the one that counts. ' + m + '. A draw keeps the club above you in place. Lose, and you drop as many spots as you reached. #1 can always charge for the Cup, and more spots open up when nobody does.').setGoToPage(SUBMIT);
   form.addListItem().setTitle(Q.OPPONENT).setChoiceValues([TOP_CHOICE]).setRequired(true);
 
-  const pReport = form.addPageBreakItem().setTitle(ACT.REPORT).setHelpText('Report once the match has been shown to the end. The match number is at the end of the match\'s web address. The club that charged reports the score. If you were charged, only report when the score is wrong or they forgot.').setGoToPage(SUBMIT);
+  const pReport = form.addPageBreakItem().setTitle(ACT.REPORT).setHelpText('Report once the match has been shown to the end. The match number is at the end of the match\'s web address. ' + (auto_(C) ? 'You usually don\'t need this: results post by themselves. Use it if yours hasn\'t shown up an hour after the match ended.' : 'The club that charged reports the score. If you were charged, only report when the score is wrong or they forgot.') + '').setGoToPage(SUBMIT);
   [Q.MATCH_NO, Q.MY_GOALS, Q.THEIR_GOALS].forEach(function (q) { text(q, true).setValidation(whole); });
 
   const pRev = form.addPageBreakItem().setTitle(ACT.REVENGE).setHelpText('Only for a club that lost the Cup after a reign of ' + C.REVENGE_POINTS + ' points or more. You must win by more goals than you lost by.').setGoToPage(SUBMIT);

@@ -32,8 +32,8 @@ SmallBall Soccer matches start the moment one owner presses the button; nobody h
 BigLeague match only to clubs with the same stars, and both count here. The score is told when the showing ends. The **first** match between
 the two clubs after the charge counts.
 
-Scores come from the form. If a public file of finished matches exists, put its address in Config `MATCH_FILE` and charges settle by
-themselves, with the form as backup; the record beats a typed score. Shape (only matches whose showing is over, numbers only):
+**Don't open before the match file exists** (Benton, Jan 1: "we need auto reporting"). Charges settle by themselves from `docs/soccer/matches.json`
+(Config `MATCH_FILE`), made by the soccer match catcher. The form is the backup, and the record beats a typed score. Shape (only matches whose showing is over, numbers only):
 `{"v":1,"checked":"<time of the last good read>","matches":[[match, home club, away club, home goals, away goals, "big" or "exhibition", "<show_from>", "<show_until>"], …]}`
 
 ## Opening it
