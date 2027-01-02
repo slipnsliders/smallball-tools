@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to start the website's publisher (pages.yml) after a save
 
 concurrency:
   group: plays
@@ -37,4 +38,4 @@ jobs:
           git add docs/plays/fresh.js docs/plays/show.json docs/plays/boxes.json docs/plays/seen.json docs/plays/pics
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -q -m "Plays to watch update"
-          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done; exit 1
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && { GH_TOKEN="${{ github.token }}" gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; exit 0; }; git rebase --abort 2>/dev/null || true; sleep 5; done; exit 1

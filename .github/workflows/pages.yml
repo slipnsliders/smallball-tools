@@ -3,8 +3,9 @@
 # Here a running publish always finishes, and then the newest save goes next (saves in between are skipped: the newest holds them all).
 # It copies only docs/, not the huge downloads/ folder, so it is quicker too.
 # Needs Settings > Pages > Build and deployment > Source = "GitHub Actions". Until that is set it changes nothing and says so.
-# People's merges and the Google scripts start it by themselves. GitHub never lets a robot's own save start another job, so the soccer
-# results robot starts it after saving, and scripts/kick-robots.sh looks every 10 minutes for saves that haven't gone out yet.
+# People's merges and the Google scripts start it by themselves. GitHub never lets a robot's own save start another job, so each
+# robot starts it right after saving (a new robot needs that line and `actions: write`), and scripts/kick-robots.sh looks every 10
+# minutes for anything that was missed.
 name: Publish website
 
 on:

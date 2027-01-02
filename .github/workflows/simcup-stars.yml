@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to start the website's publisher (pages.yml) after a save
 
 concurrency:
   group: simcup-stars
@@ -37,7 +38,7 @@ jobs:
           save() {
             git add "$F" docs/simcup/men.json; git diff --cached --quiet || git commit -q -m "Sim Cup stars update"
             for i in 1 2 3; do
-              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then GH_TOKEN="${{ github.token }}" gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; return 0; fi
               git rebase --abort 2>/dev/null || true; sleep 5
             done
             echo "::warning::Couldn't push this time, trying again on the next reading"; return 1
