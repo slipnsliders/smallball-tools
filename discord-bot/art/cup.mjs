@@ -7,7 +7,7 @@ import { calmFrame, calmBox, CALM, GOLD_CUP, resultSvg, zoneSvg, zonesSvg, txt }
 const GREEN = '#3f9a63', SITE = 'https://smallball.club/assets/cup/';
 // One gag for a whole charge: how it ends has to match how it began, so the charge's own number picks it. Only matches for
 // the Cup get a GIF. To add one: put <name>-charge.gif, -takes.gif and -holds.gif in docs/assets/cup/, then its name here.
-export const GAGS = ['penalty', 'mice', 'mob'];
+export const GAGS = ['penalty', 'mice', 'mob', 'bull'];
 export function gifOf(a) {
   if (a.type === 'Ladder' || (a.k !== 'charge' && a.k !== 'result')) return '';
   const part = a.k === 'charge' ? 'charge' : /^(first|takes|back)$/.test(a.how) ? 'takes' : a.how === 'holds' ? 'holds' : '', n = Number(String(a.id || '').replace(/\D/g, '')) || 0;
