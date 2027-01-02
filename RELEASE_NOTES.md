@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📱 **Hold the Hill fits on phones** (website): the [Hill page](https://smallball.club/hill/) no longer slides sideways, and the Club Bucks table shows every column.
 - ⚔️🃏 **Rivalry cards and Rivalry Packs** (website, live now): every rivalry your clubs have is a card on [your passport](https://smallball.club/cards/passport/#rivals), in SmallBall play and in each league, and it grows at 10, 25 and 50 games. A free 5-card [Rivalry Pack](https://smallball.club/cards/open/#rivalry) comes every week.
 - 🪜 **Ladder rows slide into place** (website): when clubs have moved on [Hold the Hill](https://smallball.club/hill/), the Farm Hill or [Keep the Cup](https://smallball.club/cup/) since you last looked, the rows slide from their old spots to their new ones. Off by itself if your phone or computer asks for less motion.
 - 🗂 **SB Alerts, every section in its place** (website, live now): on the [Today page](https://smallball.club/alerts/) the Hill, Keep the Cup, League Center, Pro League, Tournaments and the rest are always there, folded to one line that says how things stand. Tap one to open it and see your games and who you can charge. Hide the ones you don't want, and use Hide… in Due Up to put away a game or a whole group. Both come back with a tap. Arrange your sections, at the bottom, puts them in your own order. A Keep the Cup match you have to start now shows in Due Up.
