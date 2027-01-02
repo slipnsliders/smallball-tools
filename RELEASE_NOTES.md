@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.482.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.482.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.482.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.482.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.483.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.483.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.483.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.483.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.76 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.93 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🎭 **The Drama page** (website, live now): [Real Stats](https://smallball.club/realstats/#/drama) explains the Drama score, with a real game for each level, the newest dramas, and a vote for the best SmallBall game of all time.
 - ⚔️ **Rivalries** (website, live now): [who meets the most](https://smallball.club/realstats/#/rivals), all-time records and every game between any two clubs. Hold the Hill, the Farm Hill, the MLB Lockout League, the College League and the CFB Playoff each have their own rivalries and best games.
+- ⚽ **Soccer in SB Alerts** (website, live now): a Soccer switch on the [Alerts tab](https://smallball.club/alerts/). Add your soccer club and get an email or a phone alert when it's charged in Keep the Cup, and the final score of every match it plays. Turn it off and the Keep the Cup box leaves your Today page too.
 - 🎥 **Watch any Sim Cup game again** (website, live now): every Night 1 game on the new [SimBall player](https://smallball.club/simcup/replay/), pitch by pitch or just the highlights, plus a Watch button on box scores. Each game says which rules and engine it was played with.
 - 🗞 **More links under the Morning Round-Up's front-page story** (live now): first used for the Sim Cup Night 1 broadcast and games.
 - ⚾⚽ **A two-sport ball on the Play menu** (website, live now): the Play button at the top of every page shows half a baseball and half a soccer ball.
@@ -26,7 +27,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏆⚽ **Keep the Cup, the SmallBall Soccer ladder** (website, live now): Hold the Hill, but soccer. One club holds the Cup, and everybody below can charge up and take it. Sign-ups are open, new clubs start at the bottom, and the first two clubs in play for the first Cup right away: [smallball.club/cup](https://smallball.club/cup/). You can also sign up, charge and declare Revenge in Discord, and in one tap on the website and in SB Alerts (Tournament Central 4.75), as soon as the bot is switched on for it. Results post by themselves.
 - 📡 **Keep the Cup says when a match is on** (Discord, live now): a minute or so after a charged match starts, the ladder's channel gets a post with a watch link. No spoilers: the score waits for the result.
 - 🪜 **The whole Keep the Cup ladder after every result** (Discord, live now): each result post also shows the full ladder as it stands, from the Cup Holder down.
-- 🐭 **Two more Keep the Cup GIFs** (Discord, live now): SmallMice trying to steal the Cup off the goal, and a mob of mascots charging it. They take turns with the penalty kick, and each one ends the way the match did.
+- 🐭 **Three more Keep the Cup GIFs** (Discord, live now): SmallMice trying to steal the Cup off the goal, a mob of mascots charging it, and a bull against an octopus goalkeeper with a red cape. They take turns with the penalty kick, and each one ends the way the match did.
 - 🎨 **Pictures and GIFs for Keep the Cup** (Discord, once the ladder's sheet has version 0.6): charges, results, the ladder once a day and the season's awards come with a picture, and every match for the Cup gets a penalty kick GIF that ends the way the match did.
 - 🎨 **Every man in his own skin tone** (website, Try a game of Sim Cup Ball): the men on the field and in the cut scenes now have the skin SmallBall gave them. Before, a whole club looked the same. Clubs are looked up a few at a time, so yours may take until tomorrow; until then its men are a mix.
 - 😤 **The benches really clear now** (website, Try a game of Sim Cup Ball): when a hit batter starts a brawl you see it. The helmet gets slammed, the two men grab each other, there are shoves and wild misses, and teammates hold the angry ones back.
@@ -73,6 +74,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.483.0: tidy ticket tray)
+- 📖 **Hide the manual and notes in your ticket tray.** In the Standard trainer, press Put notes and manual away in the tray, and only the tickets you can use are left. ▸ Show brings them back, a new note still says so, and the 🎟 Ticket inventory page always lists them.
+
+## January 2, 2027 (Club Kit 1.482.5)
+- ⚽ The skill names on the soccer Standard Trainer stations are as faint as in the Deluxe Trainer now.
+
+## January 2, 2027 (Club Kit 1.482.4)
+- ⚽ **The soccer Deluxe Trainer has a new training center.** A glass building, gardens and calmer grass, still in your club's colors with its logo. Plain field: Trainer settings, Modern ground.
 
 ## January 2, 2027 (Club Kit 1.482.3)
 - ⚽ The skill names on the soccer Deluxe Trainer grass are fainter now, so the field shows through.

@@ -57,7 +57,7 @@ Every result also gets a picture of the whole ladder as it stands now. The scrip
 `discord-bot/art/cup.mjs`, `cupLadder` in `worker.js`). If the board doesn't fit the result, there is no ladder picture rather than a wrong one.
 Only matches for the Cup get a GIF: one gag (`GAGS`) covers a whole charge, so how it ends fits how it began. A new one needs
 `<name>-charge.gif`, `-takes.gif` and `-holds.gif` in `docs/assets/cup/` (640×360, under 4 MB), live on the website **before** its name goes in `GAGS`.
-Three gags so far: the penalty kick (`penalty.py`), the SmallMice heist and the mascot mob (`gags.py mice|mob`), made in the project files (`soccer/cup-gifs/`).
+Four gags so far: the penalty kick (`penalty.py`), the SmallMice heist, the mascot mob and the bull and octopus (`gags.py mice|mob|bull`), made in the project files (`soccer/cup-gifs/`).
 
 ## When a match starts
 While a charge is open, `scripts/cup-live.mjs` (inside the Soccer match results robot, which has the sign-in) reads SmallBall's on-the-air list

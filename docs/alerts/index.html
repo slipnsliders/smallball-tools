@@ -244,6 +244,15 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div class="err" id="e-me"></div>
     <div class="row"><button class="sec" id="b-out">Sign out on this device</button></div>
   </div>
+  <div class="card" id="c-soc" hidden><h2>⚽ Soccer<span class="stc" id="st-soc"></span></h2>
+    <label class="tog"><input type="checkbox" id="t-soc"> ⚽ Soccer in SB Alerts</label>
+    <div id="soc-on"><p class="muted" style="margin:0 0 6px">An alert when your soccer club is charged in Keep the Cup (and when it has to be started by), and the final score of every match it plays, once the match has been shown.</p>
+      <div id="soc-clubs"></div><div id="soc-sug"></div>
+      <label for="soc-add">Add a soccer club</label><div class="row"><input id="soc-add" inputmode="numeric" maxlength="9" placeholder="soccer club number" style="flex:1"><button class="go" id="b-soc" style="margin-top:0">➕ Add</button></div>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">It's not your baseball number: it's at the end of your soccer club page's address. Pick 📧 or 📲 for soccer under <a href="#" id="soc-way">How you get each alert</a>.</p></div>
+    <p class="muted" id="soc-off" style="margin:6px 0 0" hidden>Soccer is off: no soccer alerts, and the Keep the Cup box stays off your Today page. Your clubs are remembered.</p>
+    <span class="ok" id="ok-soc"></span><div class="err" id="e-soc"></div>
+  </div>
   <div class="card" id="c-deck" data-fold><h2>⚾ On Deck<span class="stc" id="st-deck"></span></h2>
     <p class="muted" style="margin:0 0 6px">One email a day, only when a game is due: <b>Due up</b> (games your clubs start, with ▶ Play and the deadline) and <b>On deck</b> (what's coming next). Covers SBTC tournaments, Hold the Hill and the Farm, the Lockout League and the CFB Playoff.</p>
     <label class="tog"><input type="checkbox" id="t-deck"> ⚾ Send me On Deck</label>
@@ -389,7 +398,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:right"><button class="sec" data-rm="' + c + '" title="Take this club out of SB Alerts" style="padding:3px 8px;font-size:13px;margin:0">✕</button></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
-    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.lgMail = o.lgMail || ''; ME.cfbMail = o.cfbMail || ''; ME.world = o.world || ''; ME.scl = o.scl || ''; ME.evPh = !!o.evPh; ME.evSet = {}; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); $('st-tp').textContent = o.tpAt ? o.tpAt + '%' : 'Off'; $('st-tp').classList.toggle('on', !!o.tpAt); tpSeen(o.tpSeen || {});
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.lgMail = o.lgMail || ''; ME.cfbMail = o.cfbMail || ''; ME.world = o.world || ''; ME.scl = o.scl || ''; ME.soc = o.soc || null; ME.evPh = !!o.evPh; ME.evSet = {}; ME.ru = o.ru === true; wayPaint(); socPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); $('st-tp').textContent = o.tpAt ? o.tpAt + '%' : 'Off'; $('st-tp').classList.toggle('on', !!o.tpAt); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadFan(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
@@ -398,7 +407,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
     $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; $('ok-hill').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._hill = $('t-hill').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rug = 1; P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
-    P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._own = 1; if (ME.evSet && ME.evSet.lg) P._lg = ME.evSet.lg; if (ME.evSet && ME.evSet.cfb) P._cfb = ME.evSet.cfb; if (ME.evSet && ME.evSet.we) P._we = ME.evSet.we; ME.evSet = {}; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
+    P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._own = 1; if (ME.evSet && ME.evSet.lg) P._lg = ME.evSet.lg; if (ME.evSet && ME.evSet.cfb) P._cfb = ME.evSet.cfb; if (ME.evSet && ME.evSet.we) P._we = ME.evSet.we; if (ME.evSet && ME.evSet.soc) P._soc = ME.evSet.soc; if (ME.evSet && ME.evSet.socm) P._socm = ME.evSet.socm; ME.evSet = {}; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
   (function () { var h = ''; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + ((i % 12) || 12) + ':00 ' + (i < 12 ? 'AM' : 'PM') + ' ET</option>'; $('s-hour').innerHTML = h; $('s-ruh').innerHTML = h; })();
@@ -473,7 +482,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
   })();
   // ⚡ Today: one section open at a time, from an icon or a Due Up row. An icon with nothing in it yet goes to that thing's own page.
-  function setTab(set) { document.documentElement.classList.toggle('tab-set', !!set); $('tab-set').classList.toggle('on', !!set); $('tab-now').classList.toggle('on', !set); }
+  function setTab(set) { document.documentElement.classList.toggle('tab-set', !!set); $('tab-set').classList.toggle('on', !!set); $('tab-now').classList.toggle('on', !set); if (set) socLoad(); }
   function goSet(id) { setTab(1); var c = $(id); c.classList.remove('folded'); setTimeout(function () { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
   function shut() { [].forEach.call(document.querySelectorAll('.sect.open'), function (c) { c.classList.remove('open'); }); icons(); }
   function go(id, stay) {
@@ -1144,12 +1153,13 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   // 🏆 Keep the Cup, the soccer ladder, in one tap (docs/cup/tap.js, the same box as smallball.club/cup/). Shows once the ladder is
   // open to the bot and the season isn't over; asked once per visit, because your own taps refresh it.
-  var cupOn = 0;
+  var cupOn = 0, cupOk = false, CUP = null;
+  function cupShow() { $('c-cup').hidden = !cupOk || !!(ME.soc && !ME.soc.on); }   // ⚽ the Soccer switch (Alerts tab) puts the box away
   function loadCup() {
     if (cupOn || !window.CupTap) return; cupOn = 1;
     Promise.all([fetch('../cup/board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), CupTap.open()]).then(function (a) {
       if (!a[1] || !a[0].form || a[0].phase === 'closed') return;
-      CupTap($('cup-tap'), { board: a[0], app: true, me: ME }).start().then(function (r) { $('c-cup').hidden = !(r && r.ok); });
+      CUP = CupTap($('cup-tap'), { board: a[0], app: true, me: ME }); CUP.start().then(function (r) { cupOk = !!(r && r.ok); cupShow(); socPaint(); });
     }).catch(function () { });
   }
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
@@ -1187,10 +1197,44 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // ⚾🏈 The Lockout League and the CFB Playoff are rows here too (Benton, Dec 25: "Everything runs through there"). Tournament
   // Central 4.56 sends lgMail (yes / series / no) and cfbMail (yes / no) only when this address is in them.
   function evOn() { return (ME.lgMail && ME.lgMail !== 'no' ? 1 : 0) + (ME.cfbMail === 'yes' ? 1 : 0); }
-  function mailAny() { return WAYS.some(function (w) { return ME.noMail.indexOf(w[0]) < 0; }) || evOn() > 0 || ME.world === 'yes'; }
-  function mailAll(on) { ME.noMail = on ? '' : WAYS.map(function (w) { return w[0]; }).join(''); if (ME.lgMail) ME.lgMail = ME.evSet.lg = on ? 'yes' : 'no'; if (ME.cfbMail) ME.cfbMail = ME.evSet.cfb = on ? 'yes' : 'no'; if (ME.world) ME.world = ME.evSet.we = on ? 'yes' : 'no'; }
+  // ⚽ Soccer (Benton, Jan 2, 2027: "Sb alerts needs toggle for soccer"). Tournament Central 4.77 sends soc = { on, clubs, mail }; without it
+  // the card stays away. Soccer club numbers are their own list: the same number is a different club in baseball.
+  function socWay() { return !!(ME.soc && ME.soc.on && ME.soc.clubs.length); }
+  function socMail() { return socWay() && ME.soc.mail === 'yes'; }
+  function socSave(on, clubs, msg) { ME.soc.on = on; ME.soc.clubs = clubs; ME.evSet.soc = (on ? 'on ' : 'off ') + clubs.join(' '); $('ok-soc').textContent = ''; saveDeck(msg, 'soc'); }
+  function socAdd(id) {
+    var S = ME.soc; if (!id || S.clubs.indexOf(id) >= 0) return; if (S.clubs.length >= 10) { $('e-soc').textContent = 'Ten soccer clubs is the most.'; return; }
+    var how = '';   // the first club has to reach you somehow: the phone if one is on, else email
+    if (S.mail !== 'yes' && ME.push.indexOf('s') < 0) { if (ME.devices > 0) { ME.push += 's'; how = ' Alerts go to your phone.'; } else { S.mail = ME.evSet.socm = 'yes'; how = ' Alerts go to your email.'; } }
+    socSave(true, S.clubs.concat([id]), '✓ Added.' + how);
+  }
+  var SOCF = null, SOCH = null;
+  function socPaint() {
+    var S = ME.soc; $('c-soc').hidden = !S; cupShow(); if (!S) return;
+    $('t-soc').checked = S.on; $('soc-on').hidden = !S.on; $('soc-off').hidden = S.on;
+    var way = [socMail() ? '📧' : '', ME.push.indexOf('s') >= 0 ? '📲' : ''].join(''); $('st-soc').textContent = socWay() && way ? 'On ' + way : 'Off'; $('st-soc').classList.toggle('on', !!(socWay() && way));
+    var nm = function (id) { var c = SOCF && SOCF[id]; return c && c.n ? esc(c.n) + ' <small class="muted">' + id + '</small>' : id; };
+    $('soc-clubs').innerHTML = S.clubs.map(function (id) { return '<span class="club">⚽ ' + nm(id) + ' <button data-sx="' + id + '" aria-label="Remove soccer club ' + id + '">✕</button></span>'; }).join('') || '<p style="margin:0">No soccer club yet, so nothing is sent.</p>';
+    [].forEach.call($('soc-clubs').querySelectorAll('[data-sx]'), function (b) { b.onclick = function () { socSave(true, S.clubs.filter(function (x) { return x !== b.getAttribute('data-sx'); }), '✓ Removed'); }; });
+    // Clubs that look like yours: the one you signed up for the Cup, and those started by the owner of your baseball clubs (fingerprints only)
+    var st = CUP && CUP.state(), sug = st && st.me && st.me.no ? [String(st.me.no)] : [], own = {};
+    if (SOCF && SOCH) { ME.clubs.forEach(function (c) { if (SOCH[c] && SOCH[c].h) own[SOCH[c].h] = 1; }); Object.keys(SOCF).forEach(function (id) { var c = SOCF[id]; if (!c.gone && own[c.o || c.f] && sug.indexOf(id) < 0) sug.push(id); }); }
+    sug = sug.filter(function (id) { return S.clubs.indexOf(id) < 0; }).slice(0, 10);
+    $('soc-sug').innerHTML = sug.length ? '<label>Yours? Tap to add</label><div class="row">' + sug.map(function (id) { return '<button class="sec" data-sa="' + id + '">➕ ' + nm(id) + '</button>'; }).join('') + '</div>' : '';
+    [].forEach.call($('soc-sug').querySelectorAll('[data-sa]'), function (b) { b.onclick = function () { socAdd(b.getAttribute('data-sa')); }; });
+  }
+  function socLoad() {   // names and owners, only once the Alerts tab is opened
+    if (SOCF || !ME || !ME.soc) return; SOCF = {};
+    var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { return d.clubs || {}; }).catch(function () { return {}; }); };
+    Promise.all([get('../soccer/founders.json'), get('../history/base.json')]).then(function (a) { SOCF = a[0]; SOCH = a[1]; socPaint(); });
+  }
+  $('t-soc').onchange = function () { socSave(this.checked, ME.soc.clubs, this.checked ? '✓ Soccer on' : '✓ Soccer off'); };
+  $('b-soc').onclick = function () { var id = $('soc-add').value.replace(/\D/g, ''); $('e-soc').textContent = ''; $('soc-add').value = ''; socAdd(id); };
+  $('soc-way').onclick = function (e) { e.preventDefault(); $('way').scrollIntoView({ block: 'start' }); };
+  function mailAny() { return WAYS.some(function (w) { return ME.noMail.indexOf(w[0]) < 0; }) || evOn() > 0 || ME.world === 'yes' || socMail(); }
+  function mailAll(on) { ME.noMail = on ? '' : WAYS.map(function (w) { return w[0]; }).join(''); if (ME.lgMail) ME.lgMail = ME.evSet.lg = on ? 'yes' : 'no'; if (ME.cfbMail) ME.cfbMail = ME.evSet.cfb = on ? 'yes' : 'no'; if (ME.world) ME.world = ME.evSet.we = on ? 'yes' : 'no'; if (ME.soc && (!on || socWay())) ME.soc.mail = ME.evSet.socm = on ? 'yes' : 'no'; }
   // 📲 v4.57: l = Lockout League, b = CFB Playoff on the phone. o.evPh = Tournament Central can send them.
-  function pushAll() { return WAYS.map(function (w) { return w[0]; }).join('') + (ME.evPh && ME.lgMail ? 'l' : '') + (ME.evPh && ME.cfbMail ? 'b' : '') + (ME.world ? 'w' : '') + (ME.scl ? 'g' : ''); }
+  function pushAll() { return WAYS.map(function (w) { return w[0]; }).join('') + (ME.evPh && ME.lgMail ? 'l' : '') + (ME.evPh && ME.cfbMail ? 'b' : '') + (ME.world ? 'w' : '') + (ME.scl ? 'g' : '') + (socWay() ? 's' : ''); }
   function pushFull() { return pushAll().split('').every(function (k) { return ME.push.indexOf(k) >= 0; }); }
   function wayPaint() {
     var ph = function (k) { return '<td class="c' + (ME.evPh ? '"><input type="checkbox" data-w="p' + k + '"' + (ME.push.indexOf(k) >= 0 ? ' checked' : '') + '>' : ' muted">–') + '</td>'; };
@@ -1198,6 +1242,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       (ME.scl ? '<tr><td>🎓 College League (your window opens, games you start, last call, finals)<br><small class="muted">These are ours, not official SCL notices. SCL sends its own emails: <a href="https://scl.smallball.fans/owner/notifications" target="_blank" rel="noopener">SCL email settings</a></small></td><td class="c muted">–</td>' + ph('g') + '</tr>' : '') +
       (ME.lgMail ? '<tr><td>⚾ Lockout League' + (ME.lgMail === 'no' ? '' : '<select id="ev-lgk" aria-label="Which Lockout League emails">' + [['yes', 'Every email'], ['series', 'Series emails only']].map(function (x) { return '<option value="' + x[0] + '"' + (ME.lgMail === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>') + '</td><td class="c"><input type="checkbox" id="ev-lg"' + (ME.lgMail !== 'no' ? ' checked' : '') + '></td>' + ph('l') + '</tr>' : '') +
       (ME.cfbMail ? '<tr><td>🏈 CFB Playoff</td><td class="c"><input type="checkbox" id="ev-cfb"' + (ME.cfbMail === 'yes' ? ' checked' : '') + '></td>' + ph('b') + '</tr>' : '') +
+      (socWay() ? '<tr><td>⚽ Soccer (your club is charged in Keep the Cup, and your matches\' final scores)</td><td class="c"><input type="checkbox" id="ev-soc"' + (ME.soc.mail === 'yes' ? ' checked' : '') + '></td>' + ph('s') + '</tr>' : '') +
       (ME.world ? '<tr><td>🌍 Around the World (your club beats a new country, and where to go next)</td><td class="c"><input type="checkbox" id="ev-we"' + (ME.world === 'yes' ? ' checked' : '') + '></td>' + ph('w') + '</tr>' : '') +
       WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
@@ -1209,6 +1254,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     if ($('ev-lg')) $('ev-lg').onchange = function () { ME.lgMail = ME.evSet.lg = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
     if ($('ev-lgk')) $('ev-lgk').onchange = function () { ME.lgMail = ME.evSet.lg = this.value; saveDeck('✓ Saved', 'way'); };
     if ($('ev-we')) $('ev-we').onchange = function () { ME.world = ME.evSet.we = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
+    if ($('ev-soc')) $('ev-soc').onchange = function () { ME.soc.mail = ME.evSet.socm = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
     if ($('ev-cfb')) $('ev-cfb').onchange = function () { ME.cfbMail = ME.evSet.cfb = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
     [].forEach.call($('way').querySelectorAll('input[data-w]'), function (b) { b.onchange = function () {
       var k = b.getAttribute('data-w'), ch = k[1];
@@ -1221,7 +1267,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   // 📧 Slip, Dec 19: "Make sure its obvious how to turn emails on and off in one central place": one card, one big switch.
   function mailState() {
-    var tot = WAYS.length + (ME.lgMail ? 1 : 0) + (ME.cfbMail ? 1 : 0) + (ME.world ? 1 : 0), on = WAYS.filter(function (w) { return ME.noMail.indexOf(w[0]) < 0; }).length + evOn() + (ME.world === 'yes' ? 1 : 0), paused = $('t-on') && !$('t-on').checked;
+    var tot = WAYS.length + (ME.lgMail ? 1 : 0) + (ME.cfbMail ? 1 : 0) + (ME.world ? 1 : 0) + (socWay() ? 1 : 0), on = WAYS.filter(function (w) { return ME.noMail.indexOf(w[0]) < 0; }).length + evOn() + (ME.world === 'yes' ? 1 : 0) + (socMail() ? 1 : 0), paused = $('t-on') && !$('t-on').checked;
     $('mail-state').innerHTML = paused ? '⏸ Everything is paused (email and phone). Tick ⏯ All alerts on in 📋 Your clubs to start again.'
       : !on ? '📧 Emails are <span style="color:#ff8a8a">OFF</span>. Phone alerts and this app carry on.'
       : '📧 Emails are <span style="color:#22c55e">ON</span> for ' + (on === tot ? 'every kind of alert you switch on below.' : on + ' of ' + tot + ' kinds.');
