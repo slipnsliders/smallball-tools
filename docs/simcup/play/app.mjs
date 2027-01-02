@@ -1,7 +1,7 @@
 // 🎲 Try a game, the page. sim.mjs plays it, clubs.mjs knows who plays, film.mjs draws it. You are always the home club (1).
 import * as S from "./sim.mjs?v=1";
-import * as K from "./clubs.mjs?v=1";
-import { shoot, stage, yard } from "./film.mjs?v=2";
+import * as K from "./clubs.mjs?v=2";
+import { shoot, stage, yard } from "./film.mjs?v=3";
 const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cl = S.clamp;
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem("simplay-" + k)); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem("simplay-" + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
 const J = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
@@ -112,7 +112,13 @@ const say = (t) => { $("say").textContent = t; };
 // a slider moved during the game: everything so far stays, and the rest is played again with the new call
 function change() { if (!G) return; if (G.done) { $("lp").textContent = "Set for your next game."; return; } const at = G.log[G.i].pa + 1; G.plan = G.plan.filter((p) => p.at < at); G.plan.push({ at, c: { ...calls } }); simulate(); where(); $("lp").textContent = "Got it. Your new call starts with the next batter."; }
 function marks() { const n = G.log.length - 1; $("scrub").max = n; G.big = G.log.map((e, i) => (big(e) ? i : -1)).filter((i) => i >= 0); $("dots").innerHTML = G.big.map((i) => `<i data-i="${i}" style="left:calc(8px + (100% - 16px)*${(i / n).toFixed(4)})"></i>`).join(""); }
-function show(i) { uncut(); G.i = cl(i, 0, G.log.length - 1); G.t = 0; const e = G.log[G.i]; G.f = shoot(e, e.how, e.on0, field()); G.told = false; G.names = names(e); $("call").className = "call"; $("call").children[0].textContent = ""; $("call").children[1].textContent = ""; board(e.k === "half" ? e.st : G.log[G.i - 1]?.st || e.st, e); pbp(); $("scrub").value = G.i; $("scrub").setAttribute("aria-valuetext", `${e.st.top ? "Top" : "Bottom"} of inning ${e.st.inn}`); for (const d of $("dots").children) d.classList.toggle("d", +d.dataset.i <= G.i); if (e.k !== "over") { G.done = false; $("over").hidden = true; } }
+function show(i) { uncut(); G.i = cl(i, 0, G.log.length - 1); G.t = 0; const e = G.log[G.i]; G.f = shoot(e, e.how, e.on0, field()); G.told = false; G.names = names(e); G.sk = skins(e); $("call").className = "call"; $("call").children[0].textContent = ""; $("call").children[1].textContent = ""; board(e.k === "half" ? e.st : G.log[G.i - 1]?.st || e.st, e); pbp(); $("scrub").value = G.i; $("scrub").setAttribute("aria-valuetext", `${e.st.top ? "Top" : "Bottom"} of inning ${e.st.inn}`); for (const d of $("dots").children) d.classList.toggle("d", +d.dataset.i <= G.i); if (e.k !== "over") { G.done = false; $("over").hidden = true; } }
+// each man's skin for the drawing and the cut scenes, in film.mjs's order of the nine: first, second, short, third, right, center, left, pitcher, catcher
+const upClub = (e) => (e.k === "pen" ? 1 - e.t : e.t ?? 0);   // who is at bat (a new pitcher belongs to the other club)
+export function skins(e) {
+  const b = upClub(e), f = 1 - b, c = side(f).men, p = e.pit0 && e.pit0[0] === f ? man(...e.pit0) : c.find((m) => m.pos === 1), sub = ["ph", "pr", "pen"].includes(e.k);
+  return { f: [3, 4, 6, 5, 9, 8, 7, 1, 2].map((q) => (q === 1 ? p : c.find((m) => m.pos === q))?.sk), bat: (e.k === "ph" ? man(e.t, e.who) : e.bat0 && e.bat0[0] === b ? man(...e.bat0) : null)?.sk, on: (e.on0 || []).map((m) => (m == null ? undefined : man(b, m)?.sk)), who: sub ? man(e.t, e.who)?.sk : undefined, was: e.k === "pen" ? p?.sk : e.k === "pr" ? man(b, (e.on0 || [])[e.base - 1] ?? 0)?.sk : e.bat0 ? man(...e.bat0)?.sk : undefined };
+}
 function names(e) { const o = {}; if (e.k === "half" || e.k === "over") return o; o.bat = e.bat0 && e.k !== "ph" ? last(man(...e.bat0)) : ""; o.pit = e.pit0 ? last(man(...e.pit0)) : ""; if (["ph", "pr", "pen", "pick", "toss"].includes(e.k)) o.who = last(man(e.t, e.who)); if (e.k === "pen") o.bat = ""; o.run = ["sb", "cs"].includes(e.k) ? last(man(e.t, e.who)) : BIG.has(e.k) || e.k === "hit" || e.k === "bb" ? o.bat : ""; return o; }
 const TO = ["", "first", "second", "third", "home"], FLD = ["", "the pitcher", "the catcher", "first", "second", "third", "short", "left", "center", "right"], run = (n) => (n > 1 ? `${n} runs score` : n ? "a run scores" : "");
 // the words for what happened: [big letters, one line, hot?]
@@ -142,7 +148,7 @@ function board(s, e) {
 // who is up, with his picture, like the Sim Cup show. The board sits above the park, never on it: Benton, Jan 1, 2027, "Baseball only mode and living parks".
 function up(e) {
   const who = e && e.k === "ph" ? [e.t, e.who] : e && e.bat0, m = who && !["half", "over"].includes(e.k) ? man(...who) : null, box = $("sb").querySelector(".up"); box.style.visibility = m ? "" : "hidden"; if (!m) return;
-  const c = side(who[0]); ST.face(box.querySelector("canvas"), [c.hat, c.uni], m.L); box.querySelector("small").textContent = `At bat${m.pos ? ", " + S.POS[m.pos] : ""}`; box.querySelector("b").textContent = m.n;
+  const c = side(who[0]); ST.face(box.querySelector("canvas"), [c.hat, c.uni], m.L, m.sk); box.querySelector("small").textContent = `At bat${m.pos ? ", " + S.POS[m.pos] : ""}`; box.querySelector("b").textContent = m.n;
 }
 function pbp() {
   const from = G.i, L = []; for (let i = 0; i <= from; i++) { const e = G.log[i]; if (i === from && !G.told) break; if (e.k === "half") L.push(`<li class="h">${e.st.top ? "Top" : "Bottom"} ${e.st.inn}, ${esc(side(e.t).n)}</li>`); else if (!["up", "ball", "look", "miss", "foul", "toss", "over"].includes(e.k)) { const [, x] = tell(e); L.push(`<li class="${big(e) ? "k" : ""}"><button type="button" data-i="${i}">${TAG[e.k] && big(e) ? `<em>${TAG[e.k]}</em>` : ""}${esc(e.k === "k" ? x.replace("watches strike three", "strikes out looking").replace("swings through it", "strikes out") : e.k === "hit" ? { s: "Single: ", d: "Double: ", t: "Triple: " }[e.res] + x : e.k === "bb" ? "Walk: " + x : x)}</button></li>`); } }
@@ -156,12 +162,12 @@ function next(step = 1) {   // the next thing to watch
 const CUT = { bunt: "bunt", sb: "steal", cs: "steal", pick: "pick", hbp: "hbp", wp: "wild", pb: "passed", ibb: "walk", dp: "dp", hr: "hr", pen: "pen", ph: "ph", pr: "pr", home: "slide" };
 export function scene(e, before = G && G.log[G.log.indexOf(e) - 1]) {   // before: the thing that happened just ahead of it
   const k = CUT[e.k]; if (!k || (e.k === "bunt" && e.res === "fc")) return null;   // a bunt that got the lead man: no scene shows that
-  const b = side(e.t), [hat, uni] = coat(1 - e.t, e.t), bat = { hat: b.hat, uni: b.uni }, fld = { hat, uni }, pen = e.k === "pen", loose = e.k === "wp" || e.k === "pb", up = man(e.t, e.who);
+  const b = side(e.t), [hat, uni] = coat(1 - e.t, e.t), bat = { hat: b.hat, uni: b.uni }, fld = { hat, uni }, pen = e.k === "pen", loose = e.k === "wp" || e.k === "pb", up = man(e.t, e.who), sf = skins(e).f;
   const m = e.k === "home" ? man(e.t, before ? before.st.on[2] : null) : loose ? man(e.t, e.sc.length ? e.sc[0] : e.on[e.lead - 1]) : up;   // at home it's the man who was on third; on a loose pitch, the man who moved up
-  return { k, who: m ? m.n : "", x: e.was || "", to: e.k === "home" ? "home" : TO[loose ? e.lead : e.k === "pr" ? e.base : e.b] || "", out: ["cs", "pick", "home", "dp"].includes(e.k) || (e.k === "bunt" && e.res !== "s"), res: e.k === "bunt" ? { s: "hit", sac: "sac" }[e.res] || "out" : "", slam: e.k === "hr" && e.sc === 4, left: !!(up && up.L), skin: 1, os: 2, kit: pen ? fld : bat, okit: pen ? bat : fld, home: e.t ? "bat" : "field" };
+  return { k, who: m ? m.n : "", x: e.was || "", to: e.k === "home" ? "home" : TO[loose ? e.lead : e.k === "pr" ? e.base : e.b] || "", out: ["cs", "pick", "home", "dp"].includes(e.k) || (e.k === "bunt" && e.res !== "s"), res: e.k === "bunt" ? { s: "hit", sac: "sac" }[e.res] || "out" : "", slam: e.k === "hr" && e.sc === 4, left: !!(up && up.L), skin: (loose ? up : m)?.sk ?? 1, rs: m?.sk ?? 1, os: sf[{ sb: e.b === 3 ? 3 : e.bat % 2 ? 1 : 2, cs: e.b === 3 ? 3 : e.bat % 2 ? 1 : 2, pick: e.b === 1 ? 0 : 1, dp: 2, pr: [0, 1, 3][e.base - 1] }[e.k] ?? 8] ?? 2, fb: sf[0] ?? 2, kit: pen ? fld : bat, okit: pen ? bat : fld, home: e.t ? "bat" : "field" };
 }
 function cut(e) {
-  const X = window.simScene; if (!X || !X.play || calm) return false; const v = scene(e), L = []; if (!v) return false; if (G.cuts.size < 6 && !G.cuts.has(v.k)) { G.cuts.add(v.k); L.push(v); } if (e.brawl) L.push({ ...v, k: "brawl" }); if (!L.length) return false; const mine = G.wait = {}, on = () => { if (G && G.wait === mine) { G.wait = null; next(); } };
+  const X = window.simScene; if (!X || !X.play || calm) return false; const v = scene(e), L = []; if (!v) return false; if (G.cuts.size < 6 && !G.cuts.has(v.k)) { G.cuts.add(v.k); L.push(v); } if (e.brawl) L.push({ ...v, k: "brawl", os: skins(e).f[7] ?? v.os }); if (!L.length) return false; const mine = G.wait = {}, on = () => { if (G && G.wait === mine) { G.wait = null; next(); } };
   (async () => { for (const x of L) if (G && G.wait === mine) await X.play($("cv").parentNode, x); })().then(on, on); return true;
 }
 const uncut = () => { if (G && G.wait) { G.wait = null; try { window.simScene.stop(); } catch (_) { /* the game goes on */ } } };
@@ -189,7 +195,7 @@ let was = 0; function loop(now) {
   if (G.play) { const [sp] = SPEED[+$("spd").value], v = (sp || 1.2) * (hot ? Math.min(1, 1.3 / (sp || 1.2)) * 1 : 1) * (f.slow && G.t > f.slow[0] && G.t < f.slow[1] ? 0.45 : 1); G.t += dt * Math.max(v, hot ? 0.6 : 0); }
   const end = f.end + (hot ? 0.9 : ["ball", "look", "miss", "foul", "up", "half"].includes(e.k) ? 0 : 0.5);
   if (!G.told && (G.t >= Math.min(call, f.end) || G.t > 90)) { G.told = true; const [b, s, h] = tell(e); $("call").children[0].textContent = b; $("call").children[1].textContent = s; $("call").className = "call" + (h ? " hot" : ""); board(e.st, e); pbp(); if (hot) { say(b + " " + s); roar(e); } }
-  ST.draw(f, calm ? f.end : Math.min(G.t, f.end), { bat: [side(e.t ?? 0).hat, side(e.t ?? 0).uni], field: coat(1 - (e.t ?? 0), e.t ?? 0), names: $("nmz").checked ? G.names : {}, calm }, now); alive(); if (G.play && !G.wait && G.t >= end && !(hot && cut(e))) next();
+  ST.draw(f, calm ? f.end : Math.min(G.t, f.end), { bat: [side(upClub(e)).hat, side(upClub(e)).uni], field: coat(1 - upClub(e), upClub(e)), names: $("nmz").checked ? G.names : {}, calm, sk: G.sk }, now); alive(); if (G.play && !G.wait && G.t >= end && !(hot && cut(e))) next();
 }
 // a clash: the visitors change, like SmallBall does
 function coat(f, b) { const A = side(f), B = side(b); return A.hat === B.hat && A.uni === B.uni ? [0xf5, 8] : [A.hat, A.uni]; }
@@ -198,8 +204,8 @@ function coat(f, b) { const A = side(f), B = side(b); return A.hat === B.hat && 
 (async () => {
   try {
     const q = new URLSearchParams(location.search), A = "../../realstats/all/";
-    const [a, b, p, hm, c, n, k, h, r, l, m] = await Promise.all([J("../../hit/men.json?v=5"), fetch("../../hit/men.bin?v=5").then((x) => { if (!x.ok) throw new Error("men.bin " + x.status); return x.blob(); }), J("parks.json?v=1"), J(A + "homes.json").catch(() => ({ c: {} })), J(A + "clubs.json"), J(A + "names.json"), J("../../cards/club-colors.json").catch(() => ({ c: {} })), J("../../realstats/hands.json").catch(() => ({ l: [] })), J(A + "ratings.json"), J(A + "lineups.json"), J("../men.json").catch(() => ({ clubs: {} }))]);
-    PK = p; spot = PK[q.get("park")] ? +q.get("park") : 0; use.link = 1; F = { homes: hm.c, clubs: c.c, name: new Map(n.p.map((x) => [x[0], tidy(x[1])])), col: k.c, left: new Set(h.l), rate: r.m, line: l.c, men: m.clubs, tidy }; art = { a, s: new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) }; ST = stage($("cv"), art.a, art.s, field(2));
+    const [a, b, p, hm, c, n, k, h, r, l, m, sk] = await Promise.all([J("../../hit/men.json?v=5"), fetch("../../hit/men.bin?v=5").then((x) => { if (!x.ok) throw new Error("men.bin " + x.status); return x.blob(); }), J("parks.json?v=1"), J(A + "homes.json").catch(() => ({ c: {} })), J(A + "clubs.json"), J(A + "names.json"), J("../../cards/club-colors.json").catch(() => ({ c: {} })), J("../../realstats/hands.json").catch(() => ({ l: [] })), J(A + "ratings.json"), J(A + "lineups.json"), J("../men.json").catch(() => ({ clubs: {} })), J(A + "skins.json").catch(() => ({ m: {} }))]);
+    PK = p; spot = PK[q.get("park")] ? +q.get("park") : 0; use.link = 1; F = { homes: hm.c, clubs: c.c, name: new Map(n.p.map((x) => [x[0], tidy(x[1])])), col: k.c, left: new Set(h.l), rate: r.m, line: l.c, men: m.clubs, skin: sk.m, tidy }; art = { a, s: new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) }; ST = stage($("cv"), art.a, art.s, field(2));
     const vs = q.get("vs") || "", t = q.get("club") ?? mem.get("club"); if (K.SHOWS.some((s) => s.k === vs)) kind = vs; else if (/^\d+$/.test(vs) && F.line[vs]) kind = "t" + vs; use(t && F.line[t] ? t : 0, q.get("legs"));
     new ResizeObserver(() => { if (G) size(); }).observe($("cv").parentNode); requestAnimationFrame((x) => { was = x; loop(x); });
     if (/^\d{1,9}$/.test(q.get("game") || "")) { const plan = (q.get("calls") || "").split("_").map((s) => { const [x, y] = s.includes(".") ? s.split(".") : [0, s]; return { at: +x || 0, c: unpack(y) }; }); plan[0].at = 0; feud(q.get("rivals") === "1"); begin(+q.get("game"), plan); }

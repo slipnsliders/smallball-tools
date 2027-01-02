@@ -37,7 +37,7 @@ globalThis.sbxCutScenes = (() => {
       g.putImageData(d, 0, 0); return cache[k] = { c, hx: 48, hy: 48 }; };
     // where his glove is, from his feet (or from his belt when he's turned): SmallBall marks it in every catching frame
     const hand = (reel, dir, i, ang) => { const f = R[reel][dir][i], x = f[5] - f[2], y = f[6] - f[3]; if (ang === undefined) return [x, y]; const v = y + 15, c = Math.cos(ang), n = Math.sin(ang); return [x * c - v * n, x * n + v * c]; };
-    const man = (id, kit, skin) => ({ id, kit, skin }), A = man("a", D.kit, D.skin), B = man("b", O.kit, O.skin), A2 = man("c", D.kit, D.skin), B2 = () => B2.m || (B2.m = man("e", O.kit, o.rs || 0));
+    const man = (id, kit, skin) => ({ id, kit, skin }), A = man("a", D.kit, D.skin), B = man("b", O.kit, O.skin), A2 = man("c", D.kit, kind === "bunt" ? o.fb ?? (D.skin + 1 + (o.seed || 1) % 3) & 3 : D.skin), B2 = () => B2.m || (B2.m = man("e", O.kit, o.rs || 0));
 
     // ---------- drawing, in the game's own pixels ----------
     let g, X0 = 0, Y0 = 0, Z = 1;
