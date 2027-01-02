@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎲 **Try a game of Sim Cup Ball** (website, live now): bring your club to [smallball.club/simcup/play](https://smallball.club/simcup/play/), pick an opponent that steals, hits batters, bunts, empties its bench or swings for the fence, and watch the whole game. Change your calls any time, even mid-game, and share a link to the exact game. The odds are our own, not SmallBall's engine.
+- 🎚 **Sliders on the Sim Cup Manager** (website, live now): drag a ball to set steals, bunts, the bullpen and the rest, or move them all at once with "How you manage". Your saved plans stay as they are.
 - ⚾⚽ **New SmallBall.Club logo** (website, live now): one ball for both games, baseball stitches on the left and soccer panels on the right.
 - ⚽📊 **Soccer Real Stats** (website): every SmallBall Soccer match with a win chance picture, box scores, men, clubs and the best single matches, at smallball.club/soccer/realstats/. Shot maps show where every shot came from and where it crossed the goal. A ⚾/⚽ switch sits at the top of both Real Stats pages.
 - 🏁 **Race to 9★ in the Morning Round-Up** (Tournament Central 4.73): the top five clubs started since SmallBall came back, how far each is from 9★, who moved since yesterday, and where your own clubs stand. Full standings: [Real Stats](https://smallball.club/realstats/#/race9).
