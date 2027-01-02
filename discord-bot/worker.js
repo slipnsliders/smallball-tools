@@ -2520,6 +2520,58 @@ async function wkPack(env, C) {
   B[key] = Object.assign({}, B[key], { [w]: now }); await save(); await reg(pack, (play ? 'play:' : 'week:') + w);
   return view({ pack, team: { t: own[0].club.t, n: play ? 'Play pack' : 'Weekly pack', [play ? 'play' : 'week']: 1 } });
 }
+// ⚽🃏 Soccer launch packs (Benton, Jan 2, 2027: "soccer card packs for the first days of the games", "Should be for folks who started a
+// soccer team only", then "Yes, both packs"). Through the end of Soccer Season 1. What's in them: docs/cards/soccer/ (scripts/soccer-packs.mjs).
+//   { do:'soccer', club }           Kickoff Pack, 8 cards, once per soccer club after its first match: Founding Club, First Eleven, 4 own men (the last a holo),
+//                                   1 man of a club they played and 1 big moment (first win, first goal, hat trick, clean sheet)
+//   { do:'soccer', club, day }      Matchday Pack, 4 cards, one for each Eastern day the club played: 2 own men and 1 of the other side with that
+//                                   day's numbers, and 1 big moment of the day (a third own man when there wasn't one)
+//   { do:'soccerme', club }         for a founder with no baseball club on file: says which soccer club is theirs, once
+// Whose club: a founder's baseball clubs (by owner name, SB Alerts sign-in) lead to their soccer clubs. Anyone can list any club there, so a
+// soccer club's packs open from at most CARDS_HOMES sign-ins, like every free pack. In the binder: B.soc = { k: { club: when }, d: { club: [days] },
+// me: the typed club }. Match numbers only, never skills. No Golds and no 1 of 1s, so those weekly limits stay as they are.
+const SOC_ON = true, SOC_GRACE = 864e5, SOC_HOLO = 1 / 12, SOC_REF = 0.05;   // SOC_GRACE: the last evening's matches need a while to be counted
+let socMem = { at: 0, v: null };
+async function socIdx(now) { if (!SOC_ON) return null; if (now - socMem.at > 60e3 || !socMem.v) { const v = await getJson('cards/soccer/index.json'); if (v && v.clubs) socMem = { at: now, v }; } const I = socMem.v; return I && now < Date.parse(I.closes) + SOC_GRACE ? I : null; }
+const socMine = (I, B, mine) => { const has = new Set(mine.map(Number)), me = I.clubs[(B.soc || {}).me]; return Object.entries(I.clubs).filter(([, x]) => (x.b || []).some((t) => has.has(t)) || (me && me.f === x.f)).map(([c, x]) => [Number(c), x]); };
+async function socView(B, mine, now) {
+  const I = await socIdx(now); if (!I) return null; const S = B.soc || {}, L = socMine(I, B, mine);
+  return { s: I.s, end: Date.parse(I.closes), ask: L.length ? 0 : 1, clubs: L.map(([c, x]) => ({ c, n: x.n, kick: (S.k || {})[c] ? 1 : 0, p: (x.p || []).length, d: (x.p || []).filter((d) => !((S.d || {})[c] || []).includes(d)) })) };
+}
+async function socPack(env, C) {
+  const { kv, id, B, b, now, mine, mint, save, reg, out, view } = C, no = (error) => out({ ok: false, error }), I = await socIdx(now), t = Number(String(b.club || '').replace(/\D/g, ''));
+  if (!I) return no('The soccer launch packs are over. Thanks for playing Season 1!');
+  const claim = async () => { if (!env.CARDBOX) return ''; const r = await cardBox(env, 'nums', { do: 'claim', k: 'soc:' + t, b: id, max: CARDS_HOMES }); if (!r.ok && !r.full) throw new Error('no answer about the club'); return r.ok ? '' : 'That club\'s packs were already opened from other sign-ins. Use the email you ripped with before. If that wasn\'t you, tell Slip on Discord and he\'ll open yours.'; };
+  const X = I.clubs[t], S = B.soc = B.soc || {};
+  if (b.do === 'soccerme') {
+    if (socMine(I, B, mine).length) return view();
+    if (!X) return no('We don\'t know that soccer club yet. The number is on your club\'s page in SmallBall Soccer. A brand-new club takes about 5 minutes to show up here.');
+    if (X.b) return no(X.n + '\'s owner has baseball clubs too. Add one of them in the SB Alerts app and your soccer packs show up by themselves.');
+    const e = await claim(); if (e) return no(e); S.me = t; await save(); return view();
+  }
+  if (!X || !socMine(I, B, mine).some(([c]) => c === t)) return no('These packs are for the owner who started that soccer club.');
+  if (!(X.p || []).length) return no(X.n + '\'s first pack opens after its first match.');
+  const d = String(b.day || ''), kick = !d; S.k = S.k || {}; S.d = S.d || {};
+  if (kick ? S.k[t] : (S.d[t] || []).includes(d)) return no(kick ? 'You already ripped this club\'s Kickoff Pack. It\'s one per club.' : 'You already ripped that day\'s Matchday Pack.');
+  const P = X.p.includes(d) || kick ? await getJson('cards/soccer/c/' + t + '.json') : null, today = P ? P.m.map((m, i) => [m, i]).filter(([m]) => kick || m.d === d) : [];
+  if (!today.length) return no(P || kick ? 'Couldn\'t read that club\'s matches just now. Try again in a few minutes.' : 'No match counted for that day yet. New matches take a few minutes.');
+  { const e = await claim(); if (e) return no(e); }
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = new Date(now).toISOString(), ed = kick ? 'sock' : 'socd';
+  const gone = new Set((await cardsMv(kv, id)).out || []), n = {}; for (const c of B.cards || []) if (c.kind === 'soc' && !gone.has(cardTid(c))) n[c.no] = (n[c.no] || 0) + 1;
+  const card = (Q, k, key, x) => { const q = 'S' + I.s + '-' + Q.c + '-' + key; return Object.assign({ kind: 'soc', k, no: q, id: q, n: Q.cn, cn: Q.cn, cl: Q.cl, c: Q.c, col: Q.col, sn: I.s, set: 'Soccer Season ' + I.s, when: 'Season ' + I.s, tag: '', par: '', ed, club: { t: 0, n: Q.cn, st: 0 }, at }, rnd() < 0.5 ? { sky: 'day' } : {}, x); };
+  const sum = (Q, mid, L) => L.reduce((a, m) => { const r = m.men.find((x) => x[0] === mid); if (r) { a.p++; ['g', 'a', 'sh', 'ps', 'st', 'sv', 'cs'].forEach((f, i) => { a[f] += r[i + 3]; }); } return a; }, { p: 0, g: 0, a: 0, sh: 0, ps: 0, st: 0, sv: 0, cs: 0 });
+  // a man: his season so far, or on a matchday his best match of that day
+  const good = (r) => r[3] * 6 + r[4] * 4 + r[9] * 3 + r[8] + r[5] + r[7] / 4, man = (Q, r, x) => card(Q, 'man', r[0], Object.assign({ n: r[1], place: r[2] }, x));
+  const men = (Q, L) => { const by = new Map(); for (const m of L) for (const r of m.men) { const o = by.get(r[0]); if (!o || good(r) > good(o[0])) by.set(r[0], [r, m]); } return [...by.values()].map(([r, m]) => man(Q, r, kick ? { t: sum(Q, r[0], Q.m) } : { d: 1, gm: m.gm, t: sum(Q, r[0], [m]) })); };
+  const few = (L) => shuf(L).sort((x, y) => (n[x.no] || 0) - (n[y.no] || 0)), own = few(men(P, today.map(([m]) => m)));
+  const TAG = { win: 'First win', goal: 'First goal', hat: 'Hat trick', clean: 'Clean sheet' }, idx = new Set(today.map(([, i]) => i));
+  const mo = few(P.mo.filter((x) => idx.has(x.i)).map((x) => card(P, 'first', x.f + (/win|goal/.test(x.f) ? '' : '-' + P.m[x.i].gm[0] + '-' + x.id), Object.assign({ f: x.f, gm: P.m[x.i].gm, tag: TAG[x.f] }, x.n ? { n: x.n } : {}, x.g ? { g: x.g } : {}, x.by ? { by: x.by } : {})))).filter((c) => !n[c.no])[0];
+  let opp = null; for (const [m] of shuf(today)) { const O = await getJson('cards/soccer/c/' + m.o + '.json'), L = O && O.m.filter((y) => kick || y.gm[0] === m.gm[0]); if (L && L.length) { opp = few(men(O, L))[0]; break; } }
+  const nOwn = (kick ? 4 : 2) + (mo ? 0 : 1) + (opp ? 0 : 1), mens = own.slice(0, nOwn), last = mens.pop(), r = rnd(); last.par = kick || r < SOC_HOLO ? 'holo' : r < SOC_HOLO + SOC_REF ? 'ref' : '';
+  const first = P.m[0], pack = (kick ? [card(P, 'day1', 'D', { nth: P.nth, tag: 'Founding club', since: P.at }), card(P, 'xi', 'XI', { men: P.xi, gm: first.gm, tag: 'First Eleven' }), ...mens, opp, mo, last] : [...mens, opp, mo, last]).filter(Boolean);
+  await mint(pack); B.cards.push(...pack); if (kick) S.k[t] = now; else S.d[t] = (S.d[t] || []).concat(d);
+  await save(); await reg(pack, ed + ':' + t + (kick ? '' : ':' + d)); return view({ pack, team: { t: 0, n: P.cn, soc: t, kick: kick ? 1 : 0 } });
+}
 // 🏅 Earned cards: nobody can pull them from a pack. They sit in their own album, B.earn = { "<card id>": card }, not in B.cards, so they
 // take no binder room and can't be traded or turned in, and they aren't in the card record (that one counts cards out of packs).
 //   POST /cards { do: 'earned' }            → { ok, on, earn, due: [ids waiting] }, changes nothing
@@ -2800,7 +2852,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   // 🎟 mini packs you can rip now: one per tournament your club is entered in (Benton, Dec 22: "Mini packs for tournament sign ups")
   const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
   const hillRefill = () => !!B.hill && !B.hill.v2 && !B.hillRe;   // ⛰ Benton, Dec 24: "Refill any hill packs that been ripped once these are ready"
-  const hillView = async () => ({ day: dayView(B, now), hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {}, wk: await wkView(kv, id, B, mine, now).catch(() => null) });
+  const hillView = async () => ({ day: dayView(B, now), hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {}, wk: await wkView(kv, id, B, mine, now).catch(() => null), soc: await socView(B, mine, now).catch(() => null) });
   const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), guests: await guestOpts(), xmasMine: CARDS_XMAS_MINE, xmasGuest: CARDS_XMAS_GUEST, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
@@ -2967,6 +3019,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   // 🎭 a game card from drama.json (cols id, day, drama, won, title, line, tags, season) for club c; nm = pack index by club
   const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
   if (/^(weekly|play|daily)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack, the play pack and the daily pack
+  if (/^soccer(me)?$/.test(String(b.do))) return socPack(env, { kv, id, B, b, now, mine, mint, save, reg, out, view });   // ⚽ the soccer launch packs
   if (String(b.do) === 'earned') return cardsEarned(env, { kv, id, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
   if (String(b.do) === 'filmword') return filmWord(env, req, { B, b, now, save, out });
   if (String(b.do) === 'movie') return movieNight(env, req, { B, b, now, save, out });
@@ -3722,7 +3775,7 @@ async function cardsHist(kv, mint, at) {
   }
   return { ok: true, pull: null, rows: [] };
 }
-const cardsWhoOk = (x) => !!(x && (x.kind ? ['leg', 'bat'].includes(x.kind) : x.club && x.club.t) && x.id && !(x.tf && !x.tf.lock) && Number(x.mint) > 0 && Date.parse(x.at) > 0);
+const cardsWhoOk = (x) => !!(x && (x.kind ? ['leg', 'bat', 'soc'].includes(x.kind) : x.club && x.club.t) && x.id && !(x.tf && !x.tf.lock) && Number(x.mint) > 0 && Date.parse(x.at) > 0);
 async function cardsTradeRoute(req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   if (req.method !== 'POST' || new URL(req.url).hostname !== 'smallball-bot') return out({ ok: false, error: 'not allowed' }, 403);
@@ -4080,7 +4133,7 @@ async function cardsFixRoute(req, env) {
   if (o.do === 'homefree') {   // 🏠 { key, do: 'homefree', club }: a club whose free packs went to other sign-ins can be used by 2 new ones (cardsHome)
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
     const t = String(o.club || '').replace(/\D/g, '').slice(0, 9); if (!t) return out({ error: 'Which club number?' }, 400); if (!env.CARDBOX) return out({ error: 'The new card storage isn\'t on.' }, 503);
-    const r = await cardBox(env, 'nums', { do: 'unclaim', k: 'home:' + t }); if (r.ok) await cardBox(env, 'nums', { do: 'unclaim', k: 'earn:' + t }); return out(r.ok ? { ok: true, club: t } : { error: 'No answer. Try again.' });
+    const r = await cardBox(env, 'nums', { do: 'unclaim', k: 'home:' + t }); if (r.ok) await cardBox(env, 'nums', { do: 'unclaim', k: 'earn:' + t }); if (r.ok) await cardBox(env, 'nums', { do: 'unclaim', k: 'soc:' + t }); return out(r.ok ? { ok: true, club: t } : { error: 'No answer. Try again.' });
   }
   if (o.do === 'stats') {   // 📊 admin dashboard numbers the card record can't give: binders (people signed in) and card page reach
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }

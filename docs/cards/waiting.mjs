@@ -15,6 +15,7 @@ export function waiting(M) {
   if (P && (P.late || (!P.got && P.n >= P.need))) L.push("Play pack");
   if (live) (M.minis || []).forEach((t) => L.push(t.name + " mini pack"));
   if ((M.fbp || []).length) L.push(M.fbp.length > 1 ? M.fbp.length + " feedback packs" : M.fbp[0].a === "cards" ? "Card Critic pack" : "feedback mini pack");
+  for (const c of (M.soc && M.soc.clubs) || []) { if (c.p && !c.kick) L.push("⚽ " + c.n + " Kickoff Pack"); c.d.forEach(() => L.push("⚽ " + c.n + " Matchday Pack")); }   // through the end of Soccer Season 1
   const cards = M.cards || [], prizes = cards.filter((c) => c.g === "tk" && !((M.tk || {})[c.tkid] || {}).red).length + GIFT.filter((g) => M[g] && !M[g].red).length, items = cards.filter((c) => c.kind === "hitem" && c.hi && !c.used).length, n = L.length - (xmas ? 1 : 0) + xmas + Math.max(0, (M.fbp || []).length - 1);
   return {
     packs: L, n, day: day ? { got: day.got, next: day.next } : null,

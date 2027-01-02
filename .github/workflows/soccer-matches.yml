@@ -36,7 +36,7 @@ jobs:
           SOCCER_CACHE: ${{ runner.temp }}/soccer-cache.json
         run: |
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
-          F="docs/soccer/matches.json docs/soccer/realstats/data docs/soccer/founders.json"
+          F="docs/soccer/matches.json docs/soccer/realstats/data docs/soccer/founders.json docs/cards/soccer"
           save() {   # a push that fails is tried again on the next reading
             for f in $F; do [ ! -e "$f" ] || git add "$f"; done; git diff --cached --quiet || git commit -q -m "Soccer results update"
             [ -n "$(git log origin/main..HEAD --oneline)" ] || return 0
@@ -53,6 +53,7 @@ jobs:
             echo "$(date -u +%H:%M)" $out
             echo "stats:" $(node scripts/soccer-stats.mjs 2>&1) || true
             echo "founders:" $(node scripts/soccer-founders.mjs 2>&1) || true
+            echo "packs:" $(node scripts/soccer-packs.mjs 2>&1) || true
             save
             [ $(( t + 300 )) -lt $end ] || break
             s=$(( t + 300 - $(date +%s) )); sleep $(( s > 0 ? s : 1 ))

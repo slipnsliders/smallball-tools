@@ -1,9 +1,9 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
-import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=18";
+import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=19";
 import { mount } from "../cards/talk.mjs?v=5";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=10";
-import { badge } from "../cards/todo.mjs?v=3";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=11";
+import { badge } from "../cards/todo.mjs?v=4";
 import { RELAY, ripFeed, tradeFeed, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=18";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
