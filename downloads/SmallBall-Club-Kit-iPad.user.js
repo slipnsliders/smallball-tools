@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.482.4
+// @version      1.482.5
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -4259,9 +4259,9 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
     x.lineJoin = "round";
     // what each station trains, always under its name (Benton, Jan 2: "We need to list what each one trains plainly somewhere so folks always know"). Never under 11px on the screen when it is painted, phones too
-    // on a sheet of their own, laid on the grass a little see-through (Benton, Jan 2: "The skill labels for ST+ zones could be slightly transparent")
+    // on a sheet of their own, laid on the grass a little see-through (Benton, Jan 2: "The skill labels for ST+ zones could be slightly transparent", then the Deluxe Trainer's fainter look: "Same on ST now")
     const sheet = document.createElement("canvas"); sheet.width = w; sheet.height = h; const v = sheet.getContext("2d"); v.lineJoin = "round";
-    const px = Math.max(11.5, 11 * i / g.k) * s, skills = (l, [qx, qy], tall) => { const t = l.map((k) => SAYS[k]), rows = tall ? t : t.length > 2 ? [t.slice(0, 2).join(" · "), t.slice(2).join(" · ")] : [t.join(" · ")]; v.font = `700 ${px}px Barlow,system-ui,sans-serif`; v.textAlign = "center"; v.textBaseline = "middle"; v.lineWidth = px * .3; v.strokeStyle = "rgba(0,0,0,.7)"; v.fillStyle = "#ffe9a8"; rows.forEach((w, n) => { v.strokeText(w, qx, qy + n * px * 1.2); v.fillText(w, qx, qy + n * px * 1.2); }); };
+    const px = Math.max(11.5, 11 * i / g.k) * s, skills = (l, [qx, qy], tall) => { const t = l.map((k) => SAYS[k]), rows = tall ? t : t.length > 2 ? [t.slice(0, 2).join(" · "), t.slice(2).join(" · ")] : [t.join(" · ")]; v.font = `700 ${px}px Barlow,system-ui,sans-serif`; v.textAlign = "center"; v.textBaseline = "middle"; v.lineWidth = px * .2; v.strokeStyle = "rgba(0,0,0,.35)"; v.fillStyle = "#ffe9a8"; rows.forEach((w, n) => { v.strokeText(w, qx, qy + n * px * 1.2); v.fillText(w, qx, qy + n * px * 1.2); }); };
     for (const [n, z] of def().at.entries()) {
       const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : z.sq ? [[z.x - z.r, z.y - z.r], [z.x + z.r, z.y - z.r], [z.x + z.r, z.y + z.r], [z.x - z.r, z.y + z.r]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
       x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
@@ -4272,7 +4272,7 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     }
     { const q = [[-51.5, -9.6], [GOALX, -9.6], [GOALX, 9.6], [-51.5, 9.6]].map((p) => pt(...p)); x.beginPath(); q.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fillStyle = "rgba(255,164,92,.2)"; x.fill(); x.strokeStyle = GOAL; x.lineWidth = 3 * s; x.stroke();
       const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${Math.max(12 * s, px)}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); skills(KEEP, pt((GOALX - 51.5) / 2, -3.6), 1); }
-    x.globalAlpha = .7; x.drawImage(sheet, 0, 0); x.globalAlpha = 1; sheet.width = sheet.height = 0;
+    x.globalAlpha = .5; x.drawImage(sheet, 0, 0); x.globalAlpha = 1; sheet.width = sheet.height = 0;
     c.__sbxOver = src; art = { g, was: src, paint: c }; g.painting = c;
   }
 
@@ -5696,7 +5696,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.482.4";   // filled in by the build
+  const KIT_VERSION = "1.482.5";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -10011,6 +10011,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.482.5", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Standard Trainer stations are as faint as in the Deluxe Trainer now."] },
     { v: "1.482.4", d: "Jan 2", k: "fix", sw: ["socground"], items: ["⚽ <b>The soccer Deluxe Trainer has a new training center.</b> A glass building, gardens and calmer grass, still in your club's colors with its logo. Plain field: Trainer settings, Modern ground."] },
     { v: "1.482.3", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Deluxe Trainer grass are fainter now, so the field shows through."] },
     { v: "1.482.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ <b>Deluxe Trainer: what each station trains, on the grass.</b> Goal, Shots, Cones, Wall and the rest now say their skills under their names, a little see-through like the Standard Trainer. On a phone, zoom in on a station to read it. The Signs button hides them."] },
