@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
 <section><h2>Who has held the Cup</h2><ul id="reigns"></ul></section>
 <section><h2>Season points</h2><p class="note">Points come from defending the Cup and from where you sit each day.</p><table id="points"></table></section>
 </div></div></main>
-<script src="tap.js?v=1"></script>
+<script src="tap.js?v=2"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, sample = /[?&]sample\b/.test(location.search);
@@ -63,16 +63,16 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
     play = !sample && /^https:\/\/play\.smallball\.com\//.test(d.play) ? d.play : '';
     var R = d.rules, H = d.holder, seen = Date.now(), open = d.phase === 'open';
     var openTo = d.openTo;
-    $('sub').textContent = { signup: 'Season ' + d.season + ' of the SmallBall Soccer ladder opens ' + when(d.opens) + '. A blind draw decides where everyone starts.', drawn: 'The draw is done. Season ' + d.season + ' opens ' + when(d.opens) + '.', open: 'Season ' + d.season + '. One club holds the Cup, and everyone below can come and take it.', closed: 'Season ' + d.season + ' is over.' }[d.phase];
+    $('sub').textContent = { signup: 'The SmallBall Soccer ladder is open for sign-ups. The first two clubs in play for the first Cup, right away.', open: 'Season ' + d.season + '. One club holds the Cup, and everyone below can come and take it.', closed: 'Season ' + d.season + ' is over.' }[d.phase];
     $('top').innerHTML = (H ? '<div class="cup"><div class="t">' + (d.phase === 'closed' ? 'Kept the Cup' : 'The ' + esc(d.title)) + '</div><div class="n">' + esc(H.name) + '</div><div class="c">' + esc(H.club) + ' · ⚽ #' + esc(H.no) + '</div><div class="chips"><span>' + (H.since ? ago(H.since, d.phase === 'closed' ? d.closes : null) + ' on top' : 'On top') + '</span><span>' + pl(H.defenses, 'defense') + '</span><span>' + pl(H.points, 'point') + '</span></div></div>'
-      : '<div class="cup"><div class="t">The Cup</div><div class="n">Nobody holds it yet</div><div class="c">' + (d.phase === 'signup' ? 'Sign up, and the blind draw picks two clubs to play for it.' : 'The top two clubs play for it.') + '</div></div>') +
+      : '<div class="cup"><div class="t">The Cup</div><div class="n">Nobody holds it yet</div><div class="c">' + 'The first two clubs to sign up play for it.' + '</div></div>') +
       (d.phase === 'closed' ? '' : tap ? '<a class="go one-main" href="#me">' + (d.phase === 'signup' ? 'Sign up your club' : 'Sign up or charge') + '</a>' : d.form ? '<a class="go one-main" href="' + esc(d.form) + '" target="_blank" rel="noopener">' + (d.phase === 'signup' ? 'Sign up your club' : 'Charge, report or sign up') + '</a>' : '');
     $('me').hidden = !tap || d.phase === 'closed'; $('ff').innerHTML = tap && d.form ? 'Rather use the form? <a href="' + esc(d.form) + '" target="_blank" rel="noopener">It still works.</a>' : '';
     if (d.phase === 'signup') {
-      $('lh').textContent = 'In the hat'; $('ln').textContent = d.signups.length ? pl(d.signups.length, 'club') + ' signed up. This is not the order: that comes from the draw.' : 'No clubs yet.';
+      $('lh').textContent = 'The ladder'; $('ln').textContent = d.signups.length === 1 ? 'One club is in. The next one to sign up plays them for the Cup.' : d.signups.length ? pl(d.signups.length, 'club') + ' signed up.' : 'No clubs yet.';
       $('ladder').innerHTML = d.signups.map(function (p) { return '<li class="row"><span class="r">⚽</span><span>' + club(p) + '</span></li>'; }).join('');
     } else {
-      $('ln').textContent = open && H ? 'Title shots are open to ' + (openTo > 1 ? '#1 to #' + openTo : '#1 only') + ' right now.' + (d.nextOpen && new Date(d.nextOpen) > seen ? ' #' + (openTo + 1) + ' joins ' + when(d.nextOpen) + ' if nobody plays for it first.' : '') : 'Wins, draws and losses are on the right.';
+      $('lh').textContent = 'The ladder'; $('ln').textContent = open && H ? 'Title shots are open to ' + (openTo > 1 ? '#1 to #' + openTo : '#1 only') + ' right now.' + (d.nextOpen && new Date(d.nextOpen) > seen ? ' #' + (openTo + 1) + ' joins ' + when(d.nextOpen) + ' if nobody plays for it first.' : '') : 'Wins, draws and losses are on the right.';
       $('ladder').innerHTML = d.ladder.map(function (p) { var s = open && H && p.rank <= openTo; return '<li class="row' + (s ? ' shot' : '') + '"><span class="r">#' + p.rank + '</span><span>' + club(p) + (s ? '<span class="tag">Can charge for the Cup</span>' : '') + '</span><span class="wl">' + p.w + '-' + p.d + '-' + p.l + '</span></li>'; }).join('');
     }
     $('charges').innerHTML = d.charges.map(function (c) {

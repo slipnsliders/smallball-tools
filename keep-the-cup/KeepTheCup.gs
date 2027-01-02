@@ -1,7 +1,10 @@
 /**
  * 🏆 Keep the Cup: the SmallBall Soccer ladder, soccer's copy of Hold the Hill (Benton, Dec 26, 2026).
  * One ladder, one club holding the Cup, and you charge the clubs above you. The rules are the Hill's; what changes is
- * the winning margins (goals), the blind draw that sets the first ladder, and no betting, items, Bell or Farm in Season 1.
+ * the winning margins (goals), and no betting, items, Bell or Farm in Season 1.
+ *
+ * No blind draw and no opening day (Benton, Jan 1): the ladder is the order people signed up in, and the first two clubs play
+ * for the first Cup the moment the second one is in (start_).
  *
  * It lives in its OWN Google Sheet with its OWN form, and shares nothing with the baseball Hill: other tabs, other
  * Discord webhooks, other page (docs/cup/). boardPath_ refuses to save anywhere else, so it can never write over the Hill's board.
@@ -20,7 +23,7 @@
  * How it runs: every form, menu click and 5-minute check loads all tabs into one object (load_), changes it, then saves it
  * (save_). A rejected form throws before the save, so it changes nothing.
  */
-const VERSION = '0.4';
+const VERSION = '0.5';
 const ZONE = 'America/Denver';
 
 const TABS = {
@@ -37,8 +40,6 @@ const TABS = {
 const DEFAULTS = {
   LIVE: ['FALSE', 'TRUE = post to Discord, email rejected forms and save the website board. Anything else = rehearsal: posts only show on the Posts tab'],
   SEASON: [1, 'Season number'],
-  SEASON_START: ['2027-01-11 00:00', 'When charges open, Mountain time (YYYY-MM-DD HH:MM). Clubs can sign up before this'],
-  DRAW_TIME: ['2027-01-10 20:00', 'When you plan to do the blind draw, Mountain time. Only shown in the opening announcement: the draw itself is on the 🏆 menu'],
   SEASON_END: ['2027-02-06 23:59', 'When new charges lock, Mountain time. Charges already made can still be played'],
   TOP_TITLE: ['Cup Holder', 'What the club on top is called'],
   CHARGE_REACH: [3, 'How many spots above you that you can charge'],
@@ -46,7 +47,7 @@ const DEFAULTS = {
   DRAW_RULE: ['HOLD', 'HOLD = a draw keeps the defender in place; REPLAY = play another match'],
   LOSS_DROP: ['reach', 'Lose a charge and you drop this many spots: reach = as many as you reached up, or a number'],
   MATCH_HOURS: [1, 'Hours to start a charge (like the Hill). Use 3 if MATCH_FILE is OFF, because then the score has to be reported by then too'],
-  FINAL_HOURS: [24, 'Hours to play the opening match for the Cup, from the season start'],
+  FINAL_HOURS: [24, 'Hours to play the opening match for the Cup, from the second sign-up'],
   REPORT_WAIT_MINUTES: [25, 'Wait after the challenger reports before the result posts, so the defender can say if the score is wrong'],
   REMATCH_WAIT_HOURS: [24, 'Hours before the same two clubs can meet again'],
   TITLE_OPEN_FIRST: ['4:20', 'Time with no title match before #2 can charge for the Cup too (H:MM)'],
@@ -60,7 +61,6 @@ const DEFAULTS = {
   REVENGE_POINTS: [500, 'Points in one reign that earn a Revenge match if the Cup is lost'],
   REVENGE_HOURS: [12, 'Hours to declare a Revenge match'],
   DAILY_POINTS: ['10,5,4,3,2,2,1,1,1,1,1', 'Points paid once a day for where you sit: the top club, then #1, #2 …'],
-  RETURNING_LAST: ['TRUE', 'TRUE = clubs from the old SmallBall Football go to the bottom of the blind draw'],
   MIN_CLUB_NO: [1000, 'Lowest real soccer club number'],
   PLAY_LINK: ['https://play.smallball.com/soccer#/club/', 'A soccer club\'s page: the club number goes on the end'],
   MATCH_FILE: ['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/matches.json', 'Public file of finished soccer matches: charges settle from it by themselves, and the form is the backup. OFF = scores come from the form only'],
@@ -148,17 +148,18 @@ function config_() {
     C[r.Key] = typeof DEFAULTS[r.Key][0] === 'number' ? num_(r.Value) : isDate_(r.Value) ? r.Value : norm_(r.Value);
   });
   C.live = lc_(C.LIVE) === 'true';
-  C.start = when_(C.SEASON_START); C.end = when_(C.SEASON_END);
+  C.end = when_(C.SEASON_END);
   C.title = norm_(C.TOP_TITLE) || 'Cup Holder';
   return C;
 }
 function load_() {
   const w = { C: config_(), posts: [], logs: [] };
   ['Players', 'Charges', 'Results', 'Reigns', 'Points'].forEach(function (n) { w[n] = readTab_(n); });
-  // S = what the ladder has to remember: lastTitle, openTo, revenge {email, need, until}, rests {email: time}, payday, opened, closed
+  // S = what the ladder has to remember: lastTitle, openTo, revenge {email, need, until}, rests {email: time}, payday, start, closed
   w.S = JSON.parse(props_().getProperty('STATE') || '{}');
   if (w.S.season !== w.C.SEASON) w.S = { season: w.C.SEASON };
   w.S.rests = w.S.rests || {};
+  w.C.start = when_(w.S.start ? new Date(w.S.start) : '');   // the moment the second club signed up
   return w;
 }
 function save_(w) {
@@ -198,7 +199,7 @@ function after_() {
 }
 
 // ───────────────────────────── The ladder ─────────────────────────────
-// Rank 0 holds the Cup; 1, 2, 3 … is the ladder below. No rank = signed up, waiting for the blind draw.
+// Rank 0 holds the Cup; 1, 2, 3 … is the ladder below. Everybody signed up has a spot.
 
 function ranked_(p) { return p.Status === 'Active' && p.Rank !== '' && p.Rank !== null && p.Rank !== undefined; }
 function active_(w) { return w.Players.rows.filter(function (p) { return p.Status === 'Active'; }); }
@@ -212,7 +213,8 @@ function moveTo_(lad, p, spot) {
   if (i >= 0) lad.splice(i, 1);
   lad.splice(Math.max(0, Math.min(lad.length, spot - 1)), 0, p);
 }
-function drawn_(w) { return active_(w).some(ranked_); }
+// Sign-ups from before 0.5 waited for a draw without a spot: they get one in the order they came
+function rank_(w) { active_(w).forEach(function (p) { if (!ranked_(p)) p.Rank = ladder_(w).length + 1; }); }
 // A player's Email is who they are everywhere else in the sheet. Someone who joined in Discord has "discord:<their ID>" there;
 // WebEmail is the address they linked later, so the form and the website find the same club.
 function byEmail_(w, email) {
@@ -283,7 +285,7 @@ function recent_(w, a, b) {   // when these two may meet again, or null
   return last && until > now_() ? until : null;
 }
 function mustBeOpen_(w) {
-  if (w.C.start && now_() < w.C.start) fail_('Season ' + w.C.SEASON + ' opens ' + et_(w.C.start) + '. Charges open then.');
+  if (!w.C.start) fail_('You are the first one in. Play starts the moment a second club signs up.');
   if (w.S.closed || (w.C.end && now_() >= w.C.end)) fail_('Season ' + w.C.SEASON + ' is over: no new charges.');
 }
 
@@ -321,6 +323,7 @@ function join_(w, email, f) {
   if (!discord || !owner || !club) fail_('Discord username, owner name and club name are all required.');
   if (!/^\d+$/.test(no) || Number(no) < w.C.MIN_CLUB_NO) fail_('"' + norm_(f[Q.CLUB_NO]) + '" isn\'t a soccer club number. They are numbers from ' + w.C.MIN_CLUB_NO + ' up. Your baseball club number is a different club.');
   if (w.S.closed || (w.C.end && now_() >= w.C.end)) fail_('Season ' + w.C.SEASON + ' is over. Sign up again when the next one is announced.');
+  rank_(w);
   const old = byEmail_(w, email), did = norm_(f[Q.DISCORD_ID]).replace(/\D/g, '');
   if (old && old.Status === 'Removed') fail_('The commish took this club off the ladder. Ask them about coming back.');
   const on = old && old.Status === 'Active' && ranked_(old);   // like the Hill: one club per owner, and signing up again swaps it on the same spot
@@ -333,40 +336,52 @@ function join_(w, email, f) {
     if (lc_(p.Discord) === lc_(discord)) fail_('That Discord name is already signed up.' + both);
     if (lc_(p.Owner) === lc_(owner)) fail_('That SmallBall owner is already signed up.' + both);
   });
-  const again = old && old.Status === 'Active';   // before the draw, sending the form again fixes a typo
   const was = on ? line_(old) : '';
   const p = old || { Email: email, Joined: now_(), Wins: 0, Draws: 0, Losses: 0, Low: '', Climb: 0 };
   p.Discord = discord; p.Owner = owner; p.Club = club; p.ClubNo = no; p.Status = 'Active';
   p.DiscordID = did || p.DiscordID || '';
-  p.Returning = /^yes/i.test(norm_(f[Q.RETURNING])) ? 'Yes' : 'No';
-  if (!on) p.Rank = drawn_(w) ? ladder_(w).length + 1 : '';
+  if (!on) p.Rank = ladder_(w).length + 1;
   if (!old) w.Players.rows.push(p);
-  log_(w, email, again ? 'Sign-up changed' : 'Sign-up', club + ' #' + no);
+  log_(w, email, on ? 'Sign-up changed' : 'Sign-up', club + ' #' + no);
   if (on) { if (was !== line_(p)) post_(w, '🔁 ' + was + ' is now ' + line_(p) + ', on the same spot.'); }
-  else if (again) post_(w, '✏️ ' + line_(p) + ' updated their sign-up.');
-  else if (p.Rank === '') post_(w, '📝 ' + line_(p) + ' is in. That makes **' + plural_(active_(w).length, 'club') + '** in the hat for the blind draw.');
+  else if (active_(w).length === 1) post_(w, '📝 ' + line_(p) + ' is the first club in.');
   else post_(w, '📝 ' + line_(p) + ' joins the ladder at the bottom, **#' + p.Rank + '**.');
   announce_(w);
+  start_(w);
 }
 // Benton, Jan 1: "Announce the start of the hill as soon as people start signing up!" Once per season, right after the first
 // sign-up. A rehearsal shows it on the Posts tab and doesn't use up the real one.
 function announce_(w) {
   const C = w.C, mode = C.live ? 'live' : 'rehearsal';
-  if (drawn_(w) || w.S.announced === 'live' || w.S.announced === mode) return;
+  if (C.start || w.S.announced === 'live' || w.S.announced === mode) return;
   w.S.announced = mode;
-  const form = form_(C), m = function (g) { return g + ' up: ' + needTxt_(needFor_(C, g)); }, draw = when_(C.DRAW_TIME), at = function (d) { return ts_(d) + ' (' + ts_(d).replace(':f>', ':R>') + ')'; };
-  post_(w, '🏆⚽ **KEEP THE CUP IS COMING!** Season ' + C.SEASON + ' of the SmallBall Soccer ladder has its first club, and sign-ups are open.' +
+  post_(w, '🏆⚽ **KEEP THE CUP IS OPEN!** Season ' + C.SEASON + ' of the SmallBall Soccer ladder has its first club.' +
     '\nIt\'s Hold the Hill, but soccer: one club holds the Cup, and everybody below can come and take it.' +
-    (form ? '\n📝 **Sign up (one club per owner):** <' + form.getPublishedUrl() + '>' : '') +
-    (draw && draw > now_() ? '\n🎩 **Blind draw:** ' + at(draw) + '. It decides where everyone starts, and the top two play for the first Cup.' : '') +
-    (C.start && C.start > now_() ? '\n⚔️ **Charges open:** ' + at(C.start) + '. ' + Array.from({ length: C.CHARGE_REACH }, function (_, i) { return m(i + 1); }).join(', ') + '.' : ''));
+    '\n⚽ **The next club to sign up plays them for the first Cup, right away.**' + signUp_(C));
+}
+function signUp_(C) {
+  const form = form_(C);
+  return '\n📝 **Sign up (one club per owner):** <' + C.BOARD_LINK + '>' + (form ? ' or [the form](<' + form.getPublishedUrl() + '>)' : '');
+}
+// Benton, Jan 1: "No blind draw needed, just open sign ups, soon as there is two people on the pitch people can start playing."
+// #1 and #2 play for the first Cup. Also runs every 5 minutes, so if one of them leaves before it's played, the next club steps in.
+function start_(w) {
+  const C = w.C, lad = ladder_(w), a = lad[0], b = lad[1];
+  if (!b || holder_(w) || w.S.closed || (C.end && now_() >= C.end) || titleFight_(w) || inSeason_(w, 'Reigns').length || openFor_(w, a) || openFor_(w, b)) return;
+  const first = !C.start;
+  if (first) { C.start = now_(); w.S.start = C.start.toISOString(); }
+  const c = newCharge_(w, 'Final', a, b, 1, hoursOn_(now_(), C.FINAL_HOURS));
+  log_(w, 'system', 'Opening match', norm_(a.Club) + ' and ' + norm_(b.Club));
+  post_(w, (first ? '⚽ **KEEP THE CUP IS ON!** The first two clubs are in, so they play for the first Cup now.' : '⚽ **A new match for the first Cup.**') +
+    '\n> ' + line_(a) + '\n> ' + line_(b) + '\n' + tag_(a) + ' ' + tag_(b) + '\n' + how_(C, c, a, b) +
+    (first ? '\n⚔️ Everybody else: sign up any time. You start at the bottom and can charge up to ' + C.CHARGE_REACH + ' spots above you right away. ' +
+      Array.from({ length: C.CHARGE_REACH }, function (_, i) { return (i + 1) + ' up: ' + needTxt_(needFor_(C, i + 1)); }).join(', ') + '.' + signUp_(C) : ''));
 }
 
 // Can this club charge anybody at all right now? Says why not by failing.
 function mayCharge_(w, me) {
   mustBeOpen_(w);
   const rev = w.S.revenge, rest = w.S.rests[lc_(me.Email)];
-  if (!ranked_(me)) fail_('The blind draw hasn\'t happened yet.');
   if (me === holder_(w)) fail_('You hold the Cup. You don\'t charge anybody: they come to you.');
   if (openFor_(w, me)) fail_('You already have a match to finish. One charge at a time.');
   if (rest && new Date(rest) > now_()) fail_('You are still recovering from your last title match. You can charge again ' + et_(rest) + '.');
@@ -429,7 +444,6 @@ function report_(w, email, f) {
   const me = me_(w, email), c = openFor_(w, me);
   if (!c) fail_(auto_(w.C) ? 'You have no match to report. If you just played one, it may have settled by itself already.' : 'You have no match to report. Charge someone first: a match played before the charge doesn\'t count.');
   if (c.Status === 'Review') fail_('This match is with the commish.');
-  if (c.Type === 'Final' && w.C.start && now_() < w.C.start) fail_('The opening match is played once the season opens, ' + et_(w.C.start) + '.');
   const no = norm_(f[Q.MATCH_NO]).replace(/^#/, ''), my = norm_(f[Q.MY_GOALS]), their = norm_(f[Q.THEIR_GOALS]);
   if (!/^\d+$/.test(no)) fail_('The match number is the number at the end of the match\'s web address.');
   if (!/^\d{1,2}$/.test(my) || !/^\d{1,2}$/.test(their)) fail_('Goals must be whole numbers.');
@@ -466,8 +480,7 @@ function matchFile_(C) {
 // The first match between the two clubs that started after the charge and before its deadline, or null
 function found_(w, c, file) {
   const ch = byEmail_(w, c.Challenger), df = byEmail_(w, c.Defender), a = norm_(ch.ClubNo), b = norm_(df.ClubNo);
-  let from = new Date(c.Created);
-  if (c.Type === 'Final' && w.C.start && w.C.start > from) from = w.C.start;
+  const from = new Date(c.Created);
   const pressed = function (x) { const t = new Date(x[8] || ''); return isNaN(t) ? new Date(x[6]) : t; };
   const used = function (no) { return w.Results.rows.some(function (r) { return norm_(r.MatchNo) === no; }); };
   const m = file.list.filter(function (x) {
@@ -631,14 +644,10 @@ function tick_(w) {
     }
   });
   if (w.S.revenge && !w.S.revenge.declared && new Date(w.S.revenge.until) <= t) endRevenge_(w, 'ran out');
-  if (!drawn_(w)) return;
+  rank_(w);
+  start_(w);
+  if (!C.start) return;
   const over = C.end && t >= C.end;
-  if (!w.S.opened && C.start && t >= C.start && !over) {
-    w.S.opened = true;
-    const f = titleFight_(w);
-    post_(w, '⚽ **Season ' + C.SEASON + ' of Keep the Cup is open!** Charge up to ' + C.CHARGE_REACH + ' spots above you.' +
-      (f && f.Type === 'Final' ? ' First up: ' + tag_(byEmail_(w, f.Challenger)) + ' against ' + tag_(byEmail_(w, f.Defender)) + ' for the Cup, by ' + ts_(f.Deadline) + '.' : ''));
-  }
   if (holder_(w) && !over && !w.S.revenge && !titleFight_(w)) {
     const to = Math.min(openTo_(w), ladder_(w).length);
     if (to > (w.S.openTo || 1)) {
@@ -667,7 +676,7 @@ function payday_(w) {
   if (!w.S.payday) { w.S.payday = day; return; }   // first run: pay from today on
   if (w.S.payday >= day) return;
   w.S.payday = day;
-  if ((C.start && day < day_(C.start)) || (C.end && day > day_(C.end))) return;
+  if (day < day_(C.start) || (C.end && day > day_(C.end))) return;
   const pay = norm_(C.DAILY_POINTS).split(/[\s,]+/).map(num_);
   active_(w).filter(ranked_).forEach(function (p) {
     const n = pay[Number(p.Rank)] || 0;
@@ -717,24 +726,6 @@ function close_(w) {
   if (r) { r.End = w.C.end; r.EndedBy = 'Season over'; }
 }
 
-// ───────────────────────────── The blind draw ─────────────────────────────
-
-function draw_(w) {
-  if (drawn_(w)) fail_('The blind draw has already been done.');
-  const all = active_(w);
-  if (all.length < 2) fail_('The draw needs at least 2 clubs. ' + plural_(all.length, 'club has', 'clubs have') + ' signed up.');
-  const shuffle = function (a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
-  const last = function (p) { return lc_(w.C.RETURNING_LAST) === 'true' && p.Returning === 'Yes'; };
-  const order = shuffle(all.filter(function (p) { return !last(p); })).concat(shuffle(all.filter(last)));
-  renumber_(order);
-  const from = w.C.start && w.C.start > now_() ? w.C.start : now_();
-  const c = newCharge_(w, 'Final', order[0], order[1], 1, hoursOn_(from, w.C.FINAL_HOURS));
-  log_(w, 'commish', 'Blind draw', order.map(function (p) { return p.Rank + ' ' + norm_(p.Club); }).join(', '));
-  post_(w, '🎩 **THE BLIND DRAW**\n' + order.map(function (p) { return '**#' + p.Rank + '** ' + line_(p); }).join('\n'));
-  post_(w, '🏆 ' + tag_(order[0]) + ' and ' + tag_(order[1]) + ' play for the first Cup. Don\'t start it before ' + ts_(from) + ': a match played earlier doesn\'t count.\n' + how_(w.C, c, order[0], order[1]) + '\nEveryone else can charge once the season opens.');
-  return order.length + ' clubs drawn. #1 is ' + norm_(order[0].Club) + ', #2 is ' + norm_(order[1].Club) + '.';
-}
-
 // ───────────────────────────── Commish menu ─────────────────────────────
 
 function onOpen() {
@@ -743,7 +734,6 @@ function onOpen() {
     .addItem('2. Connect the website board', 'adminConnect')
     .addItem('3. Connect the Discord bot', 'adminBot')
     .addItem('4. Post the Discord buttons', 'adminPanel')
-    .addItem('5. Do the blind draw', 'adminDraw')
     .addSeparator()
     .addItem('Set the score of the selected charge', 'adminScore')
     .addItem('Call off the selected charge', 'adminVoid')
@@ -770,7 +760,6 @@ function chargeById_(w, id) {
   if (!c || OPEN.indexOf(c.Status) < 0) fail_('That charge is already settled.');
   return c;
 }
-function adminDraw() { ui_(function (ui) { if (sure_(ui, 'Draw the first ladder now? This closes the hat: later sign-ups start at the bottom.')) return run_(draw_); }); }
 function adminCheck() { ui_(function () { cupTick(); return 'Checked. See the Posts and Log tabs.'; }); }
 function adminScore() {
   ui_(function (ui) {
@@ -824,7 +813,7 @@ function clear_() {   // before opening: the test clubs go, and so does everythi
     });
     ['STATE', 'BOARD_HASH'].forEach(function (k) { props_().deleteProperty(k); });
     after_();
-    return 'Cleared. The hat is empty.';
+    return 'Cleared. The ladder is empty.';
   } finally { lock.releaseLock(); }
 }
 function remove_(w, email) {
@@ -838,8 +827,8 @@ function remove_(w, email) {
   post_(w, '👋 ' + line_(p) + ' leaves the ladder.' + (had ? ' The Cup is waiting for a new owner: the commish will hand it over.' : ''));
 }
 function give_(w, email) {
+  rank_(w);
   const p = me_(w, email), old = holder_(w), f = titleFight_(w);
-  if (!ranked_(p)) fail_('Do the blind draw first.');
   if (old === p) fail_('They already hold the Cup.');
   if (f && f.Type === 'Final') { f.Status = 'Void'; f.Notes = 'the commish decided the Cup'; }
   if (openFor_(w, p) || titleFight_(w)) fail_('Settle or call off the open matches with this club and the top club first.');
@@ -892,6 +881,7 @@ function columns_() {
   });
 }
 function form_(C) { try { return C.FORM_ID ? FormApp.openById(C.FORM_ID) : null; } catch (e) { return null; } }
+const JOIN_HELP = 'One club per owner. You start at the bottom of the ladder and can charge right away. New club name, or switching clubs? Send it again and you keep your spot.';
 function buildForm_() {
   const C = config_(), form = FormApp.create('Keep the Cup · sign-up and charge form'), SUBMIT = FormApp.PageNavigationType.SUBMIT;
   form.setDescription('The SmallBall Soccer ladder. Sign up your soccer club, charge the clubs above you, and report your scores here.');
@@ -902,13 +892,12 @@ function buildForm_() {
   const text = function (q, must, help) { const i = form.addTextItem().setTitle(q).setRequired(must); if (help) i.setHelpText(help); return i; };
   const whole = FormApp.createTextValidation().requireWholeNumber().setHelpText('A whole number').build();
 
-  const pJoin = form.addPageBreakItem().setTitle(ACT.JOIN).setHelpText('One club per owner. Clubs that sign up before the blind draw go in the hat. After that, new clubs start at the bottom. New club name, or switching clubs? Send it again and you keep your spot.');
+  const pJoin = form.addPageBreakItem().setTitle(ACT.JOIN).setHelpText(JOIN_HELP);
   text(Q.DISCORD, true);
   text(Q.DISCORD_ID, false, 'Lets the ladder @tag you. In Discord: Settings, Advanced, turn on Developer Mode, then right-click your name and Copy User ID.');
   text(Q.OWNER, true);
   text(Q.CLUB, true);
   text(Q.CLUB_NO, true, 'Your SOCCER club, not your baseball club. Soccer numbers start over at ' + C.MIN_CLUB_NO + ', so the same number can be two different clubs.').setValidation(whole);
-  form.addMultipleChoiceItem().setTitle(Q.RETURNING).setChoiceValues(['No, it\'s new', 'Yes']).setRequired(true);
 
   // setGoToPage on a page break says where the page BEFORE it goes, so each one ends the page above it.
   const m = [1, 2, 3].map(function (g) { return g + (g === 1 ? ' spot' : ' spots') + ' up: ' + needTxt_(needFor_(C, g)); }).join('. ');
@@ -927,6 +916,13 @@ function buildForm_() {
 function refreshForm_() {
   const w = load_(), form = form_(w.C);
   if (!form) return;
+  if (props_().getProperty('FORM_V') !== '0.5') {   // a form made before 0.5 talks about the draw and asks about old Football clubs
+    form.getItems().forEach(function (i) {
+      if (i.getTitle() === ACT.JOIN) i.asPageBreakItem().setHelpText(JOIN_HELP);
+      if (i.getTitle() === Q.RETURNING) form.deleteItem(i);
+    });
+    props_().setProperty('FORM_V', '0.5');
+  }
   const list = [TOP_CHOICE].concat(ladder_(w).map(label_)), key = JSON.stringify(list);
   if (props_().getProperty('CHOICES') === key) return;
   const item = form.getItems(FormApp.ItemType.LIST).find(function (i) { return i.getTitle() === Q.OPPONENT; });
@@ -995,7 +991,7 @@ function fromBot_(p) {
   if (!did && !/^\S+@\S+\.\S+$/.test(lc_(p.email))) return { ok: false, content: '❌ Sign in again.' };
   const f = {};
   if (act === 'join') {
-    f[Q.DISCORD] = norm_(did ? u.global_name || u.username : p.name); f[Q.DISCORD_ID] = did; f[Q.OWNER] = p.owner; f[Q.CLUB] = p.club; f[Q.CLUB_NO] = p.no; f[Q.RETURNING] = p.old;
+    f[Q.DISCORD] = norm_(did ? u.global_name || u.username : p.name); f[Q.DISCORD_ID] = did; f[Q.OWNER] = p.owner; f[Q.CLUB] = p.club; f[Q.CLUB_NO] = p.no;
     [Q.DISCORD, Q.OWNER, Q.CLUB].forEach(function (q) { f[q] = norm_(f[q]).slice(0, 60); });
   }
   if (act === 'charge') f[Q.OPPONENT] = '⚽ #' + norm_(p.no).replace(/\D/g, '');
@@ -1039,7 +1035,7 @@ function link_(w, email, p) {
 // What the website and the alerts app show. Only this person sees it, and it never says what an unsettled match ended.
 function state_(w, email) {
   const p = byEmail_(w, email), on = p && p.Status === 'Active', c = on ? openFor_(w, p) : null, r = w.S.revenge;
-  const out = { live: w.C.live, me: on ? { name: shown_(p), club: norm_(p.Club), no: norm_(p.ClubNo), owner: norm_(p.Owner), old: p.Returning === 'Yes', rank: ranked_(p) ? Number(p.Rank) : null, linked: !!(p.DiscordID && (p.WebEmail || !/^discord:/.test(p.Email))) } : null,
+  const out = { live: w.C.live, me: on ? { name: shown_(p), club: norm_(p.Club), no: norm_(p.ClubNo), owner: norm_(p.Owner), rank: ranked_(p) ? Number(p.Rank) : null, linked: !!(p.DiscordID && (p.WebEmail || !/^discord:/.test(p.Email))) } : null,
     targets: [], why: '', open: null, revenge: null, auto: auto_(w.C) };
   if (!on) return out;
   try { mayCharge_(w, p); out.targets = targets_(w, p).map(function (t) { return { no: norm_(t.opp.ClubNo), name: shown_(t.opp), club: norm_(t.opp.Club), rank: Number(t.opp.Rank), need: t.need }; }); if (!out.targets.length) out.why = 'Nobody in your reach is free right now. Look again in a little while.'; }
@@ -1063,7 +1059,7 @@ function menu_(w, email) {
 function card_(w, email, did) {
   const s = state_(w, email), m = s.me, board = { type: 2, style: 5, label: 'The ladder', url: w.C.BOARD_LINK };
   if (!m) return { content: '🏆 **Keep the Cup**\nYou aren\'t on the ladder yet. Sign up with your soccer club, or if you signed up on the website or the form, link your email.', components: row_([btn_('kcup_join', 'Sign up', '📝', 3), btn_('kcup_link', 'Link my email', '🔗'), board]) };
-  const p = byEmail_(w, email), L = ['🏆 **Keep the Cup**', line_(p) + ' · ' + num_(p.Wins) + ' W, ' + num_(p.Draws) + ' D, ' + num_(p.Losses) + ' L', m.rank === null ? '🎩 In the hat for the blind draw.' : m.rank === 0 ? '👑 You hold the Cup.' : '📍 You are **#' + m.rank + '**.'];
+  const p = byEmail_(w, email), L = ['🏆 **Keep the Cup**', line_(p) + ' · ' + num_(p.Wins) + ' W, ' + num_(p.Draws) + ' D, ' + num_(p.Losses) + ' L', m.rank === 0 ? '👑 You hold the Cup.' : '📍 You are **#' + m.rank + '**.'];
   if (s.open) L.push((s.open.mine ? '⚔️ You charged ' : '🛡️ You are up against ') + esc_(s.open.name) + ' · ' + esc_(s.open.club) + '. ' + (s.open.status === 'Open' ? 'Start it by ' + ts_(s.open.by) + '.' : s.open.status === 'Review' ? 'It is with the commish.' : 'The result is on its way.'));
   else if (s.targets.length) L.push('⚔️ You can charge ' + plural_(s.targets.length, 'club') + ' right now.');
   else if (m.rank) L.push('⏳ ' + esc_(s.why));
@@ -1117,12 +1113,12 @@ function board_(w) {
   const top = holder_(w), r = reign_(w), form = C.live ? form_(C) : null, on = active_(w);
   return {
     v: 1, updated: t.toISOString(), season: C.SEASON, opens: iso(C.start), closes: iso(C.end), title: C.title,
-    phase: w.S.closed ? 'closed' : !drawn_(w) ? 'signup' : C.start && t < C.start ? 'drawn' : 'open',
+    phase: w.S.closed ? 'closed' : !C.start ? 'signup' : 'open',
     form: form ? form.getPublishedUrl() : '',
     rules: { reach: C.CHARGE_REACH, margins: Array.from({ length: C.CHARGE_REACH }, function (_, i) { return needFor_(C, i + 1); }), draw: lc_(C.DRAW_RULE), titleMax: C.TITLE_OPEN_MAX, wait: C.REMATCH_WAIT_HOURS, hours: C.MATCH_HOURS, auto: auto_(C) },
     holder: top ? Object.assign(row(top), { since: r ? iso(r.Start) : null, defenses: r ? num_(r.Defenses) : 0, points: r ? num_(r.Points) : 0 }) : null,
     play: C.PLAY_LINK, openTo: top && !w.S.closed ? openTo_(w) : 0, nextOpen: top && !w.S.closed ? iso(nextOpen_(w)) : null,
-    signups: drawn_(w) ? [] : on.map(who),
+    signups: C.start ? [] : on.map(who),
     ladder: ladder_(w).map(function (p) { return Object.assign({ rank: Number(p.Rank) }, row(p)); }),
     charges: w.Charges.rows.filter(function (c) { return OPEN.indexOf(c.Status) >= 0; }).map(function (c) { return { type: c.Type, status: c.Status, need: num_(c.Need), by: iso(c.Deadline), ch: who(byEmail_(w, c.Challenger)), df: who(byEmail_(w, c.Defender)) }; }),
     results: inSeason_(w, 'Results').slice(-30).reverse().map(function (x) { return { at: iso(x.Date), type: x.Type, ch: who(byEmail_(w, x.Challenger)), df: who(byEmail_(w, x.Defender)), s: [num_(x.ChallengerGoals), num_(x.DefenderGoals)], text: norm_(x.Outcome) }; }),
