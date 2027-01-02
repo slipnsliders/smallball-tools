@@ -5,7 +5,7 @@
 // event: { k, to, out, who, x, skin, os, rs, left, kit, okit, home, res, slam, from }
 //   k     bunt (res: sac, hit, out, foul) · steal (to: second, third, home; out) · slide (to, out) · pick (to: first, second) · dp · hbp · wild · passed (to) ·
 //         walk (on purpose; ball4: 1 = a plain walk) · k · hr (slam) · stop · dive · wall (res: rob = over the top) · pen · ph · pr (to or from: the base he is on) · brawl (the benches clear; who: the man who was hit)
-//   who   the man it is about (dp: the batter. wild, passed: the man who moved up) · x the man he came in for · skin his skin (0 to 3) · os the other man's · rs the runner's, on a wild pitch · left: he bats left-handed
+//   who   the man it is about (dp: the batter. wild, passed: the man who moved up) · x the man he came in for · skin his skin (0 to 3) · os the other man's · rs the runner's, on a wild pitch · fb the first baseman's, on a bunt · left: he bats left-handed
 //   kit   { hat, uni } of the club at bat · okit of the club in the field · home: "bat" or "field"
 // It shows only what it is told happened. Anything it doesn't know shows nothing.
 globalThis.simScene = (() => {
@@ -47,7 +47,7 @@ globalThis.simScene = (() => {
     stop(); const P = e && box && box.isConnected && plan(e); if (!P || (globalThis.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return false;
     let gone = false; now = () => { gone = true; }; const reels = await Promise.race([load(), new Promise((r) => setTimeout(r, 1500, null))]); if (gone) return false; now = null; if (!reels || !box.isConnected) return false;
     const U = sbxCutScenes, field = FIELD.includes(e.k), none = { hat: 249, uni: 21 }, kit = e.kit || none, okit = e.okit || { hat: 20, uni: 61 }, skin = Number(e.skin) || 0, os = Number(e.os) || 0, hm = e.home === "field";
-    let S; try { S = U.make(P[0], { reels, def: { kit: okit, skin: field ? skin : os }, off: { kit, skin: field ? os : skin }, home: hm ? okit : kit, away: hm ? kit : okit, left: !!e.left, rs: Number(e.rs ?? skin) || 0, seed: 1 + Math.floor(Math.random() * 900), ...P[1] }); } catch (x) { console.warn("Sim Cup: cut scene", x); return false; }
+    let S; try { S = U.make(P[0], { reels, def: { kit: okit, skin: field ? skin : os }, off: { kit, skin: field ? os : skin }, home: hm ? okit : kit, away: hm ? kit : okit, left: !!e.left, fb: e.fb, rs: Number(e.rs ?? skin) || 0, seed: 1 + Math.floor(Math.random() * 900), ...P[1] }); } catch (x) { console.warn("Sim Cup: cut scene", x); return false; }
     if (!document.getElementById("smsc-css")) { const s = document.createElement("style"); s.id = "smsc-css"; s.textContent = CSS; document.head.append(s); }
     const f = document.createElement("div"), c = document.createElement("canvas"), g = c.getContext("2d"), t = document.createElement("div"), b = document.createElement("b"), l = document.createElement("span"), m = document.createElement("div"), mine = field ? okit : kit, q = U.uniC(mine.uni), w = box.clientWidth || 720, h = box.clientHeight || 405, k = Math.min(2, globalThis.devicePixelRatio || 1);
     c.width = Math.round(w * k); c.height = Math.round(h * k); f.className = "smsc"; f.dataset.k = P[0]; f.style.containerType = "inline-size"; f.style.setProperty("--smsc-c", U.css(q, Math.min(...q) > 110 ? 0.5 : 0.8)); f.style.setProperty("--smsc-h", U.css(U.hatC(mine.hat)));
